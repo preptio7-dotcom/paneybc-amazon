@@ -78,7 +78,6 @@ async function fetchAccessStatus(request: NextRequest): Promise<string | null> {
 
 const PAYWALL_PAGE_PREFIXES = [
   '/practice',
-  '/demo',
   '/financial-statements',
   '/weak-area',
   '/wrong-answers',
