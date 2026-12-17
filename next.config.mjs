@@ -64,7 +64,17 @@ const nextConfig = {
     }
     return config
   },
- 
+  async redirects() {
+    return [
+      {
+        // The /practice landing page was retired; mock-test sub-routes
+        // (/practice/foa-mock etc.) remain available.
+        source: '/practice',
+        destination: '/demo',
+        permanent: false,
+      },
+    ]
+  },
 }
 
 export default withBundleAnalyzer(nextConfig)

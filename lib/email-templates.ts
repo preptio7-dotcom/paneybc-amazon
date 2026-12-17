@@ -150,7 +150,7 @@ export const STREAK_AT_RISK_TEMPLATE: EmailTemplateSeed = {
 </p>
 ${featureCard('⏱️', 'It only takes 3 minutes', 'A short practice session is enough to keep your streak going.')}
 ${featureCard('📈', 'Consistency beats cramming', 'Small daily sessions are the single biggest driver of exam success.')}
-${cta('https://preptio.com/practice', 'Practise Now & Save My Streak →', 'A few questions before midnight keeps your streak alive')}
+${cta('https://preptio.com/demo', 'Practise Now & Save My Streak →', 'A few questions before midnight keeps your streak alive')}
 ${tip('💡 <strong>Tip:</strong> Your streak is a habit worth protecting. Even 5 questions counts.')}`),
 }
 
@@ -174,7 +174,7 @@ export const ACTIVATION_DAY_0: EmailTemplateSeed = {
 ${featureCard('1️⃣', 'Pick any subject', 'Choose a chapter you are studying right now — no pressure to finish it.')}
 ${featureCard('2️⃣', 'Answer 5 questions', 'A quick 3-minute set gives you an instant accuracy snapshot.')}
 ${featureCard('3️⃣', 'See your score instantly', 'Preptio shows exactly where you stand and what to revise next.')}
-${cta('https://preptio.com/practice', 'Start My First Practice →', 'Takes about 3 minutes · No download needed')}
+${cta('https://preptio.com/demo', 'Start My First Practice →', 'Takes about 3 minutes · No download needed')}
 ${panel('🔥 Build a streak from day one', 'Practise a little every day and watch your streak grow. Consistency is the single biggest predictor of exam success — and it starts with today.')}
 ${tip('💡 <strong>Tip:</strong> Set a daily goal in your dashboard and Preptio will nudge you to keep it.')}`),
 }
@@ -195,7 +195,7 @@ export const ACTIVATION_DAY_1: EmailTemplateSeed = {
 ${featureCard('📊', 'Know exactly where you stand', 'One short test shows your strengths and the topics that need work.')}
 ${featureCard('🧠', 'Revise smarter', 'Preptio turns your results into a personalised revision list.')}
 ${featureCard('📈', 'Track real progress', 'Every attempt is recorded so you can see yourself improving week by week.')}
-${cta('https://preptio.com/practice', 'Attempt 5 Questions Now →', 'Your first practice takes about 3 minutes')}
+${cta('https://preptio.com/demo', 'Attempt 5 Questions Now →', 'Your first practice takes about 3 minutes')}
 ${tip('💡 <strong>Tip:</strong> Start with a subject you already feel confident in — a quick win builds momentum.')}`),
 }
 
@@ -215,7 +215,7 @@ export const ACTIVATION_DAY_3: EmailTemplateSeed = {
 ${featureCard('🎯', 'Targeted practice', 'Focus on one chapter and get instant explanations for every question.')}
 ${featureCard('🗓️', 'Full mock tests', 'Simulate real exam conditions when you feel ready.')}
 ${featureCard('🔁', 'Spaced repetition', 'Preptio resurfaces weak questions at the right time so they stick.')}
-${cta('https://preptio.com/practice', 'Take My First Practice →', 'Choose a subject and begin in seconds')}
+${cta('https://preptio.com/demo', 'Take My First Practice →', 'Choose a subject and begin in seconds')}
 ${tip('💡 <strong>Tip:</strong> Even 10 questions a day compounds into a huge advantage by exam time.')}`),
 }
 
@@ -235,7 +235,7 @@ export const ACTIVATION_DAY_7: EmailTemplateSeed = {
 ${featureCard('🕒', 'Just 3 minutes', 'Five questions is genuinely all it takes to get moving.')}
 ${featureCard('👀', 'Instant feedback', 'See your accuracy and the exact topics to focus on next.')}
 ${featureCard('🔥', 'Start a streak', 'Build a daily habit that makes exam day feel routine.')}
-${cta('https://preptio.com/practice', 'Begin My First Practice →', 'It only takes 3 minutes')}
+${cta('https://preptio.com/demo', 'Begin My First Practice →', 'It only takes 3 minutes')}
 ${tip('💡 <strong>Tip:</strong> Pick a fixed time each day for practice and treat it like a class you never skip.')}`),
 }
 

@@ -227,7 +227,7 @@ export default function Home() {
             In addition to timed mock tests, our platform tracks your daily practice streaks and accuracy metrics.
             Consequently, every candidate can evaluate their exam readiness before attempting the actual ICAP exam session.
             Explore our <Link href="/subjects">all CA subjects guide</Link>, read exam advice on our <Link href="/blog">student blog</Link>,
-            or start your <Link href="/practice">practice session</Link> today.
+            or start your <Link href="/demo">practice session</Link> today.
           </p>
         </section>
       </HomeWrapper>

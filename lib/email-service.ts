@@ -208,6 +208,7 @@ export async function sendNewSubscriptionRequestEmail(params: {
   userEmail: string
   amountPkr: number
   paymentMethod: string
+  paymentAccount?: string
   paymentDetails?: string
   requestId: string
   adminUrl: string
@@ -228,6 +229,7 @@ export async function sendNewSubscriptionRequestEmail(params: {
   const userName = escapeHtml(params.userName || 'Student')
   const userEmail = escapeHtml(params.userEmail || '—')
   const paymentMethod = escapeHtml(params.paymentMethod || '—')
+  const paymentAccount = params.paymentAccount ? escapeHtml(params.paymentAccount) : '—'
   const paymentDetails = params.paymentDetails ? escapeHtml(params.paymentDetails) : '—'
   const adminUrl = escapeHtml(params.adminUrl)
   const amount = params.amountPkr.toLocaleString()
@@ -250,6 +252,7 @@ export async function sendNewSubscriptionRequestEmail(params: {
           <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Plan</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">Full Access (one-time)</td></tr>
           <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Amount</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;"><strong>PKR ${amount}</strong></td></tr>
           <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Payment method</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">${paymentMethod}</td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Paid to</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">${paymentAccount}</td></tr>
           <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Reference / details</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">${paymentDetails}</td></tr>
           <tr><td style="padding: 10px 14px; color: #777; font-size: 13px;">Request ID</td><td style="padding: 10px 14px; color: #222; font-size: 14px;">${requestId}</td></tr>
         </table>
@@ -274,6 +277,7 @@ Email: ${params.userEmail || '—'}
 Plan: Full Access (one-time)
 Amount: PKR ${amount}
 Payment method: ${params.paymentMethod || '—'}
+Paid to: ${params.paymentAccount || '—'}
 Reference / details: ${params.paymentDetails || '—'}
 Request ID: ${params.requestId}
 

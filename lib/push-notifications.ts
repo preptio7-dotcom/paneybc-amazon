@@ -92,7 +92,7 @@ export async function sendStreakAtRiskPush(params: { userId: string; streak: num
     body: 'Practise a few questions before midnight to keep your streak going.',
     icon: '/web-app-manifest-512x512.png',
     badge: '/web-app-manifest-512x512.png',
-    url: '/practice',
+    url: '/dashboard',
   })
 
   let anySent = false

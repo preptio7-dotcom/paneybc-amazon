@@ -96,6 +96,8 @@ const PAYWALL_PAGE_PREFIXES = [
 
 function isPaywallPage(pathname: string) {
   if (pathname === '/paywall') return false
+  // /practice itself redirects to /demo; its sub-routes stay gated.
+  if (pathname === '/practice') return false
   if (pathname.startsWith('/subjects/')) return true
   return PAYWALL_PAGE_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)

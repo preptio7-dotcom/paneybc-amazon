@@ -99,6 +99,9 @@ export async function POST(request: NextRequest) {
     try {
       const { onetimePkr } = await getPrices()
       const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
+      const paymentAccount =
+        [paymentMethod.accountTitle, paymentMethod.accountNumberOrId].filter(Boolean).join(' · ') ||
+        paymentMethod.displayName
       const adminUsers = await prisma.user
         .findMany({
           where: { role: { in: ['admin', 'super_admin'] } },
@@ -111,6 +114,7 @@ export async function POST(request: NextRequest) {
         userEmail: subscriptionRequest.user?.email || '',
         amountPkr: onetimePkr,
         paymentMethod: paymentMethod.displayName,
+        paymentAccount,
         paymentDetails: paymentDetails || undefined,
         requestId: subscriptionRequest.id,
         adminUrl: `${baseUrl}/admin/subscriptions`,
