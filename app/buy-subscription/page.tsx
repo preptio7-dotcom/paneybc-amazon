@@ -211,10 +211,8 @@ function BuySubscriptionContent() {
         description: 'Your subscription request has been submitted. Our team will review it shortly.',
       })
 
-      // Redirect to dashboard
-      setTimeout(() => {
-        router.push('/dashboard')
-      }, 2000)
+      // The dashboard gate shows the pending-approval screen until an admin approves.
+      router.push('/dashboard')
     } catch (error: any) {
       toast({
         title: 'Error',

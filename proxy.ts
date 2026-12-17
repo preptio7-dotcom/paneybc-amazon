@@ -46,6 +46,62 @@ async function fetchMaintenanceMode(request: NextRequest) {
 // ─── Per-IP in-process cache (15s TTL) ────────────────────────────────────────
 const ipCache = new Map<string, { result: { isBlocked: boolean; blockedReason?: string }; expiresAt: number }>()
 
+// ─── Per-token paywall cache (15s TTL) ────────────────────────────────────────
+const accessCache = new Map<string, { access: string; expiresAt: number }>()
+
+async function fetchAccessStatus(request: NextRequest): Promise<string | null> {
+  const token = request.cookies.get('token')?.value
+  if (!token) return null
+
+  const cached = accessCache.get(token)
+  if (cached && Date.now() < cached.expiresAt) return cached.access
+
+  try {
+    const response = await fetch(new URL('/api/me/access', request.url), {
+      cache: 'no-store',
+      headers: {
+        cookie: request.headers.get('cookie') || '',
+        'x-preptio-internal': '1',
+      },
+    })
+    if (!response.ok) return 'full'
+    const payload = await response.json()
+    const access = String(payload?.access || 'full')
+    accessCache.set(token, { access, expiresAt: Date.now() + 15_000 })
+    return access
+  } catch (error) {
+    console.error('Access check failed', error)
+    // Fail open: the test APIs still enforce access.
+    return 'full'
+  }
+}
+
+const PAYWALL_PAGE_PREFIXES = [
+  '/practice',
+  '/financial-statements',
+  '/weak-area',
+  '/wrong-answers',
+  '/review',
+  '/notes',
+  '/study-planner',
+  '/study-session',
+  '/analytics',
+  '/results',
+  '/custom-quiz',
+  '/custom-test',
+  '/exam-simulator',
+  '/test',
+  '/tutor',
+]
+
+function isPaywallPage(pathname: string) {
+  if (pathname === '/paywall') return false
+  if (pathname.startsWith('/subjects/')) return true
+  return PAYWALL_PAGE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  )
+}
+
 function normalizeIp(raw: string) {
   return raw.split(',')[0].trim().replace(/^::ffff:/i, '')
 }
@@ -136,7 +192,7 @@ export default async function proxy(request: NextRequest) {
   const isInternalBypassRoute =
     pathname.startsWith('/api/public/maintenance-status') || pathname.startsWith('/api/public/ip-security/access')
 
-  if (isInternalBypassRoute || pathname.startsWith('/practice') || pathname.startsWith('/api/practice-mcqs')) {
+  if (isInternalBypassRoute) {
     return applySecurityHeaders(NextResponse.next(), request)
   }
 
@@ -168,6 +224,15 @@ export default async function proxy(request: NextRequest) {
   if (!isApiRoute && !isSecretAdminRoute && !isMaintenancePage && !isUnsupportedPage && !isPublicApi && !isStaticAsset) {
     if (isMaintenanceMode) {
       return applySecurityHeaders(NextResponse.rewrite(new URL('/maintenance', request.url)), request)
+    }
+  }
+
+  // Paywall enforcement for authenticated users on app/feature pages.
+  // /dashboard keeps its own client-side gate.
+  if (!isApiRoute && !isStaticAsset && token && isPaywallPage(pathname)) {
+    const access = await fetchAccessStatus(request)
+    if (access && access !== 'full') {
+      return applySecurityHeaders(NextResponse.rewrite(new URL('/paywall', request.url)), request)
     }
   }
 
@@ -219,6 +284,23 @@ export const config = {
     '/admin/:path*',
     '/dashboard/:path*',
     '/sKy9108-3~620_admin/:path*',
+    // Student feature pages covered by the paywall
+    '/practice/:path*',
+    '/subjects/:path*',
+    '/financial-statements/:path*',
+    '/weak-area/:path*',
+    '/wrong-answers/:path*',
+    '/review/:path*',
+    '/notes/:path*',
+    '/study-planner/:path*',
+    '/study-session/:path*',
+    '/analytics/:path*',
+    '/results/:path*',
+    '/custom-quiz/:path*',
+    '/custom-test/:path*',
+    '/exam-simulator/:path*',
+    '/test/:path*',
+    '/tutor/:path*',
     // Protected API routes (excluding public APIs handled early in the code)
     '/api/:path*',
   ],

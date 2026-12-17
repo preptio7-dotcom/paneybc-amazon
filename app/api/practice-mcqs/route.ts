@@ -1,10 +1,18 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getCurrentUser } from '@/lib/auth'
+import { requireTestAccess } from '@/lib/require-test-access'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+export async function GET(request: NextRequest) {
     try {
+        const currentUser = getCurrentUser(request)
+        if (!currentUser) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+        const access = await requireTestAccess(currentUser.userId)
+        if (!access.ok) return access.response
         const [baeivii, baeiv2e, foa, qafb] = await Promise.all([
             prisma.$queryRawUnsafe(`
         SELECT id, question, options, subject, "correctAnswer" as correct_answer

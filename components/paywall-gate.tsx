@@ -5,7 +5,16 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
-import { CheckCircle2, Loader2, Lock, ShieldCheck, Upload, Wallet } from 'lucide-react'
+import {
+  CheckCircle2,
+  Clock3,
+  Loader2,
+  Lock,
+  RefreshCw,
+  ShieldCheck,
+  Upload,
+  Wallet,
+} from 'lucide-react'
 
 type AccessResponse = {
   access: 'full' | 'readonly' | 'blocked'
@@ -14,6 +23,14 @@ type AccessResponse = {
   paidUntil: string | null
   status: string
   locked: boolean
+  pendingRequest: boolean
+  latestRequestStatus: string | null
+  rejectionReason: string | null
+}
+
+async function signOut() {
+  await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
+  window.location.href = '/auth/login'
 }
 
 export function PaywallGate({ children }: { children: React.ReactNode }) {
@@ -99,7 +116,84 @@ export function PaywallGate({ children }: { children: React.ReactNode }) {
     return <>{children}</>
   }
 
-  return <PaywallScreen price={price} locked={Boolean(access?.locked)} error={error} />
+  if (!error && access?.pendingRequest && !access?.locked) {
+    return <PendingScreen />
+  }
+
+  return (
+    <PaywallScreen
+      price={price}
+      locked={Boolean(access?.locked)}
+      error={error}
+      rejectionReason={access?.rejectionReason ?? null}
+    />
+  )
+}
+
+/**
+ * Full-screen paywall used by the /paywall rewrite target. The middleware
+ * sends logged-in users here when they open a feature page without access.
+ */
+export function StandalonePaywall() {
+  const router = useRouter()
+  const [price, setPrice] = useState<number | null>(null)
+  const [locked, setLocked] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [rejectionReason, setRejectionReason] = useState<string | null>(null)
+  const [hasAccess, setHasAccess] = useState(false)
+  const [accessChecked, setAccessChecked] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+
+    fetch('/api/public/pricing', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          setPrice(Number(data.onetimePkr) || Number(data.yearlyPkr) || null)
+        }
+      })
+      .catch(() => {})
+
+    fetch('/api/me/access', { credentials: 'include', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return
+        setLocked(Boolean(data.locked))
+        setPending(Boolean(data.pendingRequest))
+        setRejectionReason(data.rejectionReason ?? null)
+        setHasAccess(data.access === 'full')
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setAccessChecked(true)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (hasAccess) router.replace('/dashboard')
+  }, [hasAccess, router])
+
+  if (!accessChecked || hasAccess) {
+    return <GateLoading />
+  }
+
+  if (pending && !locked) {
+    return <PendingScreen />
+  }
+
+  return (
+    <PaywallScreen
+      price={price}
+      locked={locked}
+      error={false}
+      rejectionReason={rejectionReason}
+    />
+  )
 }
 
 function GateLoading() {
@@ -113,20 +207,76 @@ function GateLoading() {
   )
 }
 
+function PendingScreen() {
+  return (
+    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#F8FAFB]">
+      <div className="flex min-h-full items-center justify-center px-4 py-10">
+        <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+          <div className="mb-6 flex items-center gap-2 text-sm font-semibold text-[#0F7938]">
+            <ShieldCheck className="h-5 w-5" />
+            Preptio
+          </div>
+
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+            <Clock3 className="h-7 w-7" />
+          </div>
+
+          <h1 className="text-center text-2xl font-bold text-slate-900">Payment submitted</h1>
+          <p className="mt-2 text-center text-sm leading-relaxed text-slate-600">
+            Your payment is waiting for admin approval. You&apos;ll get access as soon as it&apos;s
+            approved.
+          </p>
+
+          <div className="mt-6 rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
+            <strong>You don&apos;t need to pay again.</strong> The admin team has been notified by
+            email.
+          </div>
+
+          <Button
+            onClick={() => window.location.reload()}
+            className="mt-6 w-full bg-[#0F7938] py-3 text-sm font-semibold text-white hover:bg-[#0c5f2d]"
+          >
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Check again
+          </Button>
+
+          <div className="mt-5 rounded-lg border border-blue-100 bg-blue-50 p-4 text-xs leading-relaxed text-blue-800">
+            <strong>Your progress is safe.</strong> Results, notes, streaks, and history are saved.
+            Nothing has been deleted.
+          </div>
+
+          <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs text-slate-500">
+            <p>
+              Need help?{' '}
+              <a className="underline" href="mailto:support@preptio.com">
+                support@preptio.com
+              </a>
+            </p>
+            <button
+              type="button"
+              onClick={signOut}
+              className="mt-1 underline underline-offset-2 hover:text-slate-700"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function PaywallScreen({
   price,
   locked,
   error,
+  rejectionReason,
 }: {
   price: number | null
   locked: boolean
   error: boolean
+  rejectionReason: string | null
 }) {
-  const handleSignOut = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {})
-    window.location.href = '/auth/login'
-  }
-
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#F8FAFB]">
       <div className="flex min-h-full items-center justify-center px-4 py-10">
@@ -154,6 +304,12 @@ function PaywallScreen({
                 ? 'We could not check your access right now. Please retry in a moment.'
                 : 'Pay once to unlock every practice test, mock test, and dashboard feature.'}
           </p>
+
+          {rejectionReason && !locked && !error && (
+            <div className="mt-4 rounded-lg border border-red-100 bg-red-50 p-4 text-xs leading-relaxed text-red-800">
+              <strong>Your last payment wasn&apos;t approved.</strong> {rejectionReason}
+            </div>
+          )}
 
           {!locked && !error && (
             <>
@@ -227,7 +383,7 @@ function PaywallScreen({
             </p>
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={signOut}
               className="mt-1 underline underline-offset-2 hover:text-slate-700"
             >
               Sign out
