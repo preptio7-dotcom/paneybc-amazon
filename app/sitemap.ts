@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Public-facing pages only.
   const staticRoutes = [
     '/',
+    '/pricing',
     '/about',
     '/community',
     '/subjects',
