@@ -263,3 +263,88 @@ export const CANONICAL_TEMPLATES: EmailTemplateSeed[] = [
   ...ACTIVATION_TEMPLATES.map((entry) => entry.template),
   STREAK_AT_RISK_TEMPLATE,
 ]
+
+// ---------------------------------------------------------------------------
+// Transactional subscription emails
+// These return the inner body only; email-service wraps them with
+// buildCampaignEmailHtml so they match the campaign design.
+// ---------------------------------------------------------------------------
+
+const esc = (value: unknown) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+
+function detailRow(label: string, value: string) {
+  return `<tr>
+    <td style="padding:10px 0;border-bottom:1px solid ${C.cardBorder};font-family:${FONT};font-size:11.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:${C.muted};">${label}</td>
+    <td style="padding:10px 0;border-bottom:1px solid ${C.cardBorder};font-family:${FONT};font-size:14px;color:${C.heading};text-align:right;">${value}</td>
+  </tr>`
+}
+
+/** Admin alert when a student submits a subscription request. */
+export function buildSubscriptionRequestAdminEmailBody(params: {
+  userName: string
+  userEmail: string
+  amountPkr: number
+  paymentMethod: string
+  paymentAccount?: string
+  paymentDetails?: string
+  requestId: string
+  adminUrl: string
+}) {
+  const amount = Number(params.amountPkr || 0).toLocaleString()
+
+  return dark(`${hero(
+    '🔔',
+    'New subscription request',
+    'A student submitted a payment and is waiting for access.'
+  )}
+<p class="pj-body" style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">Hi Admin 👋</p>
+<p class="pj-body" style="margin:0 0 20px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.textSoft};">
+  A new one-time subscription request needs your review. Verify the payment, then approve it to activate access.
+</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 4px;background:${C.cardBg};border:1px solid ${C.cardBorder};border-radius:14px;">
+  <tr>
+    <td style="padding:6px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+        ${detailRow('Student', esc(params.userName || 'Student'))}
+        ${detailRow('Email', esc(params.userEmail || '—'))}
+        ${detailRow('Amount', `PKR ${amount}`)}
+        ${detailRow('Method', esc(params.paymentMethod || '—'))}
+        ${detailRow('Paid to', esc(params.paymentAccount || '—'))}
+        ${detailRow('Reference', esc(params.paymentDetails || '—'))}
+        ${detailRow('Request ID', esc(params.requestId))}
+      </table>
+    </td>
+  </tr>
+</table>
+${cta(params.adminUrl, 'Review in Admin →', 'Approve the request to activate access instantly.')}
+${tip('💡 <strong>Tip:</strong> Confirm the transaction reference and the account it was sent to before approving.')}`)
+}
+
+/** User confirmation after an admin approves their subscription. */
+export function buildSubscriptionApprovedUserEmailBody(params: {
+  userName: string
+  amountPkr?: number
+  dashboardUrl: string
+}) {
+  const amountLine =
+    params.amountPkr != null ? `PKR ${Number(params.amountPkr).toLocaleString()}` : 'One-time payment'
+
+  return dark(`${hero(
+    '🎉',
+    "You're in!",
+    'Your payment has been approved and full access is now active.'
+  )}
+<p class="pj-body" style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.text};">Hi ${esc(params.userName || 'there')},</p>
+<p class="pj-body" style="margin:0 0 20px;font-family:${FONT};font-size:15px;line-height:1.65;color:${C.textSoft};">
+  Great news — our admin team verified your payment of <strong style="color:${C.accent};">${amountLine}</strong> and activated your account.
+</p>
+${panel('✅ Access activated', 'You can now use every practice test, mock exam, financial statement case and dashboard feature.')}
+${cta(params.dashboardUrl, 'Go to Dashboard →', 'Your full access is ready.')}
+${tip('💡 <strong>Tip:</strong> If access does not appear immediately, log out and log back in.')}`)
+}

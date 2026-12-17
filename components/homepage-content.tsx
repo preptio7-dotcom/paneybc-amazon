@@ -63,7 +63,7 @@ const Footer = dynamic(() => import('@/components/footer').then((module) => modu
   loading: () => null,
 })
 
-export function HomepageContent() {
+export function HomepageContent({ blogEnabled = false }: { blogEnabled?: boolean }) {
   const [themes, setThemes] = useState<HomepageSectionThemeSettings>(DEFAULT_HOMEPAGE_THEME_SETTINGS)
   const [heroMotion, setHeroMotion] = useState<HomepageHeroMotionSettings>(
     DEFAULT_HOMEPAGE_HERO_MOTION_SETTINGS
@@ -182,7 +182,7 @@ export function HomepageContent() {
         <CTABanner themeVariant={sectionConfig.cta} />
       </LazyHomeSection>
       <LazyHomeSection minHeight={520}>
-        <HomeBlogSection />
+        {blogEnabled && <HomeBlogSection />}
       </LazyHomeSection>
       <LazyHomeSection minHeight={180} className="py-8">
         <HouseAdBanner placement="general" className="max-w-6xl mx-auto px-4 sm:px-6" />

@@ -1,5 +1,6 @@
 export const runtime = 'nodejs'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { invalidateCache } from '@/lib/cache'
@@ -295,6 +296,12 @@ export async function POST(request: NextRequest) {
     // Settings just changed — clear public settings cache immediately
     // so all users get fresh settings on their next request
     invalidateCache('public:settings:')
+
+    // Beta-feature visibility can hide /blog, the homepage blog section and
+    // sitemap entries. Refresh those cached pages as soon as it changes.
+    revalidatePath('/')
+    revalidatePath('/blog', 'layout')
+    revalidatePath('/sitemap.xml')
 
     if (admin && (admin.role === 'admin' || admin.role === 'super_admin')) {
       await createAdminAuditLog({

@@ -8,6 +8,7 @@ import { Facebook, X, Linkedin, Instagram, Mail, Phone, MapPin } from 'lucide-re
 export function Footer() {
   const currentYear = new Date().getFullYear()
   const [questionCountLabel, setQuestionCountLabel] = useState('2,000+')
+  const [blogEnabled, setBlogEnabled] = useState(false)
 
   useEffect(() => {
     const loadStats = async () => {
@@ -25,6 +26,23 @@ export function Footer() {
     }
 
     loadStats()
+  }, [])
+
+  useEffect(() => {
+    const loadFeatures = async () => {
+      try {
+        const response = await fetch('/api/public/settings')
+        if (!response.ok) return
+        const data = await response.json()
+        const visibility =
+          data?.testSettings?.betaFeatures?.blog ?? data?.testSettings?.blog?.visibility
+        setBlogEnabled(visibility === 'public')
+      } catch {
+        // keep the blog link hidden if settings cannot be loaded
+      }
+    }
+
+    loadFeatures()
   }, [])
 
   return (
@@ -88,7 +106,9 @@ export function Footer() {
               <Link href="/about" className="text-slate-400 hover:text-primary-green text-sm transition-colors">About Us</Link>
               <Link href="/subjects" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Subjects</Link>
               <Link href="/community" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Community</Link>
-              <Link href="/blog" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Blog</Link>
+              {blogEnabled && (
+                <Link href="/blog" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Blog</Link>
+              )}
               <Link href="/ambassador" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Ambassador</Link>
               <Link href="/institutions" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Institutions & Faculty</Link>
             </div>

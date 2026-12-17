@@ -1,13 +1,22 @@
 import type { MetadataRoute } from 'next'
 import { BlogPostStatus, BlogPostVisibility } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { resolveBlogFeatureVisibility } from '@/lib/blog-server-viewer'
+import { canViewBlogFeature } from '@/lib/blog-visibility'
 
 const BASE_URL = 'https://preptio.com'
-export const revalidate = 86400
+export const revalidate = 3600
 export const runtime = 'nodejs'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
+
+  let blogEnabled = false
+  try {
+    blogEnabled = canViewBlogFeature(await resolveBlogFeatureVisibility(), null)
+  } catch {
+    blogEnabled = false
+  }
 
   // Public-facing pages only.
   const staticRoutes = [
@@ -25,7 +34,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/contact',
   ]
 
-  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
+  const visibleStaticRoutes = blogEnabled ? staticRoutes : staticRoutes.filter((route) => route !== '/blog')
+  const staticEntries: MetadataRoute.Sitemap = visibleStaticRoutes.map((route) => ({
     url: `${BASE_URL}${route}`,
     lastModified: now,
     changeFrequency:
@@ -49,6 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   try {
+    if (!blogEnabled) return staticEntries
+
     // Blog post URLs are added automatically when published public posts exist.
     // For now, if there are no published posts, only /blog listing remains in sitemap.
     const posts = await prisma.blogPost.findMany({

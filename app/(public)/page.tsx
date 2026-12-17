@@ -6,6 +6,8 @@ import dynamicImport from 'next/dynamic'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
+import { resolveBlogFeatureVisibility } from '@/lib/blog-server-viewer'
+import { canViewBlogFeature } from '@/lib/blog-visibility'
 
 const LogoutToast = dynamicImport(
   () => import('@/components/logout-toast').then((module) => module.LogoutToast),
@@ -67,7 +69,14 @@ export async function generateMetadata() {
   }
 }
 
-export default function Home() {
+export default async function Home() {
+  let blogEnabled = false
+  try {
+    blogEnabled = canViewBlogFeature(await resolveBlogFeatureVisibility(), null)
+  } catch {
+    blogEnabled = false
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -209,7 +218,7 @@ export default function Home() {
         <Suspense fallback={null}>
           <LogoutToast />
         </Suspense>
-        <HomepageContent />
+        <HomepageContent blogEnabled={blogEnabled} />
         <section className="sr-only" aria-label="Preptio Platform Overview">
           <h2>CA Foundation Preparation Platform for ICAP Candidates</h2>
           <p>
