@@ -276,6 +276,15 @@ function BuySubscriptionContent() {
               <p className="text-text-light text-sm md:text-base">Complete your one-time payment to unlock full test access</p>
             </div>
 
+        {/* Account sharing / resale warning */}
+        <div className="mb-6 rounded-lg border-2 border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <p className="font-bold uppercase tracking-wide">Account sharing or selling is strictly prohibited</p>
+          <p className="mt-1 leading-relaxed">
+            Your account is for one user only. Sharing, renting, or selling access is detected through IP
+            and activity monitoring, and will result in a permanent ban without refund.
+          </p>
+        </div>
+
         {/* Plan Summary */}
         <Card className="mb-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
           <CardContent className="pt-6">
