@@ -154,7 +154,7 @@ export default function DemoTestClient() {
     }
 
     loadQuestions()
-  }, [settingsLoaded, demoDisabled, demoConfig.maxQuestions, demoConfig.timeMinutes, toast])
+  }, [settingsLoaded, accessChecked, access, demoDisabled, demoConfig.maxQuestions, demoConfig.timeMinutes, toast])
 
   useEffect(() => {
     if (isLoading || isSubmitting || questions.length === 0 || result) return
@@ -286,8 +286,8 @@ export default function DemoTestClient() {
                 <p className="text-sm text-text-light">{paywallCopy?.progressKept ?? 'Your progress is saved.'}</p>
                 <p className="text-sm text-text-light italic">{paywallCopy?.paymentInstructions ?? 'Contact support/admin with your transaction reference to activate access.'}</p>
                 <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
-                  <Button onClick={() => router.push('/auth/login')}>Log In</Button>
-                  <Button variant="outline" onClick={() => router.push('/auth/signup')}>Sign Up</Button>
+                  <Button onClick={() => router.push('/buy-subscription')}>Get Access</Button>
+                  <Button variant="outline" onClick={() => router.push('/auth/login')}>Log In</Button>
                 </div>
               </CardContent>
             </Card>
