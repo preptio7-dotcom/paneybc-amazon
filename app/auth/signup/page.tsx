@@ -580,13 +580,13 @@ export default function SignupPage() {
 
                       <div className="space-y-2">
                         <label htmlFor="phone" className="text-sm font-medium text-gray-700">
-                          Pakistani Phone Number *
+                          WhatsApp Number *
                         </label>
                         <Input
                           id="phone"
                           name="phone"
                           type="tel"
-                          placeholder="+923001234567 or 03001234567"
+                          placeholder="+923001234567"
                           value={formData.phone}
                           onChange={handleChange}
                           disabled={isLoading}

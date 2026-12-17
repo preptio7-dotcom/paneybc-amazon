@@ -51,15 +51,20 @@ export default function ContactPage() {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-                                    <span className="text-xl">📞</span>
+                            <a
+                                href="https://wa.me/923239513175"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-4 group"
+                            >
+                                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                                    <span className="text-xl">💬</span>
                                 </div>
                                 <div>
-                                    <h3 className="font-semibold text-gray-900">Call Us</h3>
+                                    <h3 className="font-semibold text-gray-900 group-hover:text-primary-green transition-colors">Contact on WhatsApp</h3>
                                     <p className="text-gray-500">+92 (323) 951-3175</p>
                                 </div>
-                            </div>
+                            </a>
                         </div>
                     </div>
 
