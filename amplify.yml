@@ -1,0 +1,21 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 24
+        - nvm use 24
+        - node -v
+        - npm ci --no-audit --no-fund
+    build:
+      commands:
+        # The app is large; give the webpack build headroom on the build instance.
+        - NODE_OPTIONS=--max-old-space-size=6144 npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*

@@ -1,30 +1,27 @@
-# React TypeScript platform
+# Preptio
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+Next.js 16 (App Router) application with Prisma + Neon Postgres, Cloudflare R2
+object storage, and optional Upstash Redis for shared rate limiting.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/jen-19-97s-projects/v0-react-type-script-platform)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/nPW7yzjQso2)
+## Development
 
-## Overview
+```bash
+npm install
+npm run dev
+```
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+## Build
+
+```bash
+npm run build
+npm start
+```
 
 ## Deployment
 
-Your project is live at:
+This repository is prepared for **AWS Amplify Hosting** (Next.js SSR compute).
 
-**[https://vercel.com/jen-19-97s-projects/v0-react-type-script-platform](https://vercel.com/jen-19-97s-projects/v0-react-type-script-platform)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/nPW7yzjQso2](https://v0.app/chat/nPW7yzjQso2)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+- `amplify.yml` contains the Amplify build specification.
+- `docs/amplify-deployment.md` covers environment variables, cron jobs, and
+  differences from Vercel.
+- The `crons` in `vercel.json` do not run on Amplify; see the deployment doc.
