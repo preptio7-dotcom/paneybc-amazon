@@ -76,9 +76,11 @@ to EventBridge Scheduler, a small Lambda, or GitHub Actions:
 | `/api/cron/streak-reconciliation` | `5 0 * * *` |
 | `/api/cron/email-campaigns` | `0 15 * * *` |
 
-The existing GitHub Actions pattern in this repo (`curl` with
-`Authorization: Bearer $CRON_SECRET`) can be reused: add the two endpoints as
-workflows with `PREPTIO_BASE_URL` and `PUBLISH_CRON_SECRET` repository secrets.
+The repo includes `.github/workflows/streak-reconciliation.yml` and
+`.github/workflows/email-campaigns.yml` for these two jobs. Add the repository
+secrets `PREPTIO_BASE_URL` and `PUBLISH_CRON_SECRET` (the same value as the
+server's `CRON_SECRET`). Scheduled GitHub Actions run only from the default
+branch, and can be delayed or disabled after 60 days of repository inactivity.
 
 ## Differences from Vercel
 

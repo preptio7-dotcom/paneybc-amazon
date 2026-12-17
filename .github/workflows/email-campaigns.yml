@@ -1,0 +1,45 @@
+name: Email Campaigns
+
+on:
+  schedule:
+    # 15:00 UTC daily (formerly a Vercel cron)
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: email-campaigns
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger email campaigns endpoint
+        env:
+          BASE_URL: ${{ secrets.PREPTIO_BASE_URL }}
+          CRON_SECRET: ${{ secrets.PUBLISH_CRON_SECRET }}
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Missing required secrets: PREPTIO_BASE_URL and/or PUBLISH_CRON_SECRET"
+            exit 1
+          fi
+
+          BASE_URL="${BASE_URL%/}"
+          URL="$BASE_URL/api/cron/email-campaigns"
+
+          echo "Triggering: $URL"
+          response=$(curl -sS -w "\n%{http_code}" \
+            -X GET \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$URL")
+
+          body=$(echo "$response" | sed '$d')
+          status=$(echo "$response" | tail -n1)
+
+          echo "HTTP Status: $status"
+          echo "Response: $body"
+
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Email campaigns trigger failed."
+            exit 1
+          fi
