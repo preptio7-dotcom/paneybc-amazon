@@ -74,7 +74,7 @@ export function WelcomePopup() {
             Assalamualaikum{user?.name ? `, ${user.name.split(' ')[0]}` : ''}! 👋
           </DialogTitle>
           <DialogDescription className="text-center text-slate-600 pt-2 text-base">
-            Welcome to Preptio — Pakistan's best free CA prep platform.
+            Welcome to Preptio — Pakistan's smart CA prep platform.
           </DialogDescription>
         </DialogHeader>
 

@@ -8,17 +8,17 @@ export const faqData: FaqItem[] = [
   {
     id: 'faq-what-is-preptio',
     question: 'What is Preptio and who is it for?',
-    answer: 'Preptio is a free online practice platform built specifically for CA (Chartered Accountancy) students in Pakistan preparing for ICAP exams.',
+    answer: 'Preptio is an online practice platform built specifically for CA (Chartered Accountancy) students in Pakistan preparing for ICAP exams.',
   },
   {
-    id: 'faq-free-to-use',
-    question: 'Is Preptio free to use?',
-    answer: 'Yes! Preptio is completely free to use. Simply create an account and start practicing right away.',
+    id: 'faq-pricing',
+    question: 'How much does Preptio cost?',
+    answer: 'Preptio uses a one-time payment for lifetime full access. Create an account, choose the plan, and unlock every practice test and feature. There are no recurring charges.',
   },
   {
     id: 'faq-account-needed',
     question: 'Do I need to create an account to use Preptio?',
-    answer: 'You can try the demo without an account, but creating a free account unlocks full access to the question bank and progress tracking.',
+    answer: 'An account is required to take tests and track progress. Sign up, then choose the one-time plan to unlock the question bank.',
   },
   {
     id: 'faq-question-source',

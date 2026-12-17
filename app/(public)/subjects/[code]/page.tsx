@@ -399,11 +399,11 @@ export default function SubjectDetailPage() {
       >
         <DialogContent className="bg-white max-w-md">
           <DialogHeader>
-            <DialogTitle>Continue with a free account</DialogTitle>
+            <DialogTitle>Continue with an account</DialogTitle>
             <DialogDescription>
               {authPromptContext === 'practice'
-                ? 'Practice sessions are available for members. Create a free account or try a quick demo.'
-                : 'Tests are available for members. Create a free account or try a quick demo first.'}
+                ? 'Practice sessions are available for members. Create an account or try a quick demo.'
+                : 'Tests are available for members. Create an account or try a quick demo first.'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:justify-end">
@@ -414,7 +414,7 @@ export default function SubjectDetailPage() {
                 router.push('/auth/signup')
               }}
             >
-              Create Free Account
+              Create Account
             </Button>
             <Button
               variant="outline"

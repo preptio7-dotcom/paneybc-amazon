@@ -11,7 +11,7 @@ export type TestAccessResult =
 export async function requireTestAccess(userId: string): Promise<TestAccessResult> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, createdAt: true },
+    select: { id: true },
   })
   if (!user) {
     return {
@@ -38,7 +38,7 @@ export async function requireTestAccess(userId: string): Promise<TestAccessResul
       }
     : null
 
-  const access = effectiveAccess(row, new Date(), user.createdAt)
+  const access = effectiveAccess(row, new Date())
 
   // Log when not enforced (as spec says: "When off, effectiveAccess is still computed and logged, but every user gets 'full'")
   if (!(await isPaywallEnforced())) {

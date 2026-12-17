@@ -1,15 +1,14 @@
-import { GRANDFATHER_UNTIL, LAUNCH_AT } from '@/lib/config'
-
 export type EffectiveAccess = 'full' | 'readonly' | 'blocked'
 
 export type AccessRowLike = {
   status: 'grandfathered' | 'active' | 'locked' | 'pending_payment'
   paidUntil: Date | string | null
-  grandfatheredUntil: Date | string | null
+  /** Kept for historical data; no longer grants access. */
+  grandfatheredUntil?: Date | string | null
 }
 
 export type AccessContext = AccessRowLike & {
-  // true if user has any past results or payment history (used for rule 4)
+  // true if user has any past results or payment history
   hasHistory?: boolean
 }
 
@@ -19,49 +18,34 @@ function toDate(v: Date | string | null): Date | null {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-export function effectiveAccess(row: AccessContext | null, now: Date = new Date(), userCreatedAt?: Date | string | null): EffectiveAccess {
+/**
+ * Payment-based access for every user.
+ *
+ * The grandfathering window is intentionally no longer honoured: existing
+ * users keep all of their data, but need an active payment to use the app.
+ * `grandfatheredUntil` stays in the database for audit/history only.
+ */
+export function effectiveAccess(row: AccessContext | null, now: Date = new Date()): EffectiveAccess {
   const n = now.getTime()
 
-  // Derive default if no row
-  let status = row?.status
-  let paidUntil = row ? toDate(row.paidUntil) : null
-  let grandfatheredUntil = row ? toDate(row.grandfatheredUntil) : null
+  const status = row?.status ?? 'pending_payment'
+  const paidUntil = row ? toDate(row.paidUntil) : null
 
-  if (!row) {
-    const created = userCreatedAt ? (userCreatedAt instanceof Date ? userCreatedAt : new Date(userCreatedAt)) : null
-    if (created && !Number.isNaN(created.getTime()) && created.getTime() < LAUNCH_AT.getTime()) {
-      status = 'grandfathered'
-      grandfatheredUntil = GRANDFATHER_UNTIL
-      paidUntil = null
-    } else {
-      status = 'pending_payment'
-      grandfatheredUntil = null
-      paidUntil = null
-    }
-  }
-
-  if (!status) status = 'pending_payment'
-
-  // 1. status === 'locked' → 'readonly'
+  // 1. Manual admin lock always wins → read-only.
   if (status === 'locked') {
     return 'readonly'
   }
 
-  // 2. paid_until > now → 'full'
+  // 2. An active payment → full access.
   if (paidUntil && paidUntil.getTime() > n) {
     return 'full'
   }
 
-  // 3. status === 'grandfathered' AND grandfathered_until > now → 'full'
-  if (status === 'grandfathered' && grandfatheredUntil && grandfatheredUntil.getTime() > n) {
-    return 'full'
-  }
-
-  // 4. User has past results or payment history but no current access → 'readonly'
+  // 3. Past results or payments but no current access → read-only (data kept).
   if (row?.hasHistory) {
     return 'readonly'
   }
 
-  // 5. Otherwise → 'blocked'
+  // 4. No access, no history → blocked.
   return 'blocked'
 }

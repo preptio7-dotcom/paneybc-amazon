@@ -75,7 +75,7 @@ export function PWAInstallPrompt() {
                         Install Preptio
                     </DialogTitle>
                     <DialogDescription className="text-text-light text-base leading-relaxed">
-                        Get the best experience by adding our app to your home screen. It's fast, free, and gives you instant access!
+                        Get the best experience by adding our app to your home screen. It's fast and gives you instant access!
                     </DialogDescription>
                 </DialogHeader>
 

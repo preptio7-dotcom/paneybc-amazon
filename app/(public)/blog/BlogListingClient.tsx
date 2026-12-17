@@ -391,7 +391,7 @@ export function BlogListingClient({
               <h3 className="text-lg font-bold">Ready to Practice?</h3>
               <p className="mt-2 text-sm text-white/85">Test your knowledge with 4,000+ real CA exam questions.</p>
               <Link href="/auth/signup" className="mt-4 inline-flex rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary-green">
-                {'Start Practicing Free ->'}
+                {'Start Practicing ->'}
               </Link>
             </div>
           </aside>

@@ -315,9 +315,7 @@ export default function AdminPaywallPage() {
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-            ON: users who signed up after launch need a one-time payment to start tests.
-            Grandfathered users keep free access until 31 Jan 2027. OFF: everyone gets full
-            access.
+            ON: users need a one-time payment to start tests. OFF: everyone gets full access.
             {flag?.source === 'env'
               ? ' Currently using the server env default until you toggle it here.'
               : ''}

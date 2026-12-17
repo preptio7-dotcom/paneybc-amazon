@@ -150,13 +150,13 @@ function PracticeCta({
       <section className="relative my-8 overflow-hidden rounded-[20px] border-2 border-[#86efac] bg-[linear-gradient(135deg,#f0fdf4,#dcfce7)] p-6">
         <span className="pointer-events-none absolute -top-2 right-4 text-[76px] opacity-[0.08]">{subject.emoji}</span>
         <span className="inline-flex rounded-full bg-primary-green px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
-          Free to Use
+          One-Time Access
         </span>
         <h3 className="mt-3 text-lg font-bold text-[#166534]">{`Practice ${subject.name} on Preptio`}</h3>
         <p className="mt-2 text-sm text-[#166534]/90">
           {count > 0
-            ? `Test your knowledge with ${count.toLocaleString()}+ real exam questions — completely free.`
-            : 'Test your knowledge with real CA exam questions — completely free.'}
+            ? `Test your knowledge with ${count.toLocaleString()}+ real exam questions with one-time access.`
+            : 'Test your knowledge with real CA exam questions with one-time access.'}
         </p>
         <button
           type="button"
@@ -173,7 +173,7 @@ function PracticeCta({
     return (
       <section className="relative my-8 overflow-hidden rounded-[20px] border-2 border-[#86efac] bg-[linear-gradient(135deg,#f0fdf4,#dcfce7)] p-6">
         <span className="pointer-events-none absolute -top-2 right-4 text-[76px] opacity-[0.08]">📚</span>
-        <h3 className="text-lg font-bold text-[#166534]">Practice These Topics on Preptio - Free</h3>
+        <h3 className="text-lg font-bold text-[#166534]">Practice These Topics on Preptio</h3>
         <div className="mt-4 space-y-2">
           {normalizedSubjects.map((code) => {
             const subject = BLOG_SUBJECT_META[code]
@@ -199,14 +199,14 @@ function PracticeCta({
     <section className="my-8 overflow-hidden rounded-[20px] border-2 border-[#86efac] bg-[linear-gradient(135deg,#f0fdf4,#dcfce7)] p-6">
       <h3 className="text-lg font-bold text-[#166534]">Ready to test your CA knowledge?</h3>
       <p className="mt-2 text-sm text-[#166534]/90">
-        Practice with {globalQuestionStat || '4,000+'} real ICAP exam questions on Preptio — completely free.
+        Practice with {globalQuestionStat || '4,000+'} real ICAP exam questions on Preptio with one-time access.
       </p>
       <button
         type="button"
         onClick={() => onOpen({ href: '/auth/signup', subjectCode: 'GENERIC', position })}
         className="mt-4 inline-flex rounded-xl bg-primary-green px-5 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-green-700"
       >
-        {'Start Practicing Free ->'}
+        {'Start Practicing ->'}
       </button>
     </section>
   )
@@ -669,7 +669,7 @@ export function BlogPostClient({
               <h3 className="text-2xl font-black">Put Your Knowledge to the Test</h3>
               <p className="mt-2 text-sm text-white/85">Practice with {globalQuestionStat} real CA exam questions on Preptio.</p>
               <Link href="/auth/signup" className="mt-4 inline-flex rounded-lg bg-white px-4 py-2 text-sm font-semibold text-primary-green">
-                {'Start Practicing Free ->'}
+                {'Start Practicing ->'}
               </Link>
             </section>
           </article>

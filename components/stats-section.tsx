@@ -269,8 +269,8 @@ export function StatsSection({
       {
         type: 'static',
         icon: Zap,
-        value: 'Free',
-        label: 'Always Free to Use',
+        value: 'Lifetime',
+        label: 'One-Time Access',
       },
       {
         type: 'static',

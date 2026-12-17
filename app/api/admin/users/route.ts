@@ -10,7 +10,6 @@ import {
   sanitizeText,
 } from '@/lib/account-utils'
 import { effectiveAccess } from '@/lib/access'
-import { LAUNCH_AT } from '@/lib/config'
 
 function requireAdmin(request: NextRequest) {
   const user = getCurrentUser(request)
@@ -135,12 +134,11 @@ export async function GET(request: NextRequest) {
       const ar = accessMap.get(u.id)
       const eff = effectiveAccess(
         ar ? { status: ar.status as any, paidUntil: ar.paidUntil, grandfatheredUntil: ar.grandfatheredUntil } : null,
-        now,
-        u.createdAt
+        now
       )
       return {
         ...u,
-        accessStatus: ar?.status ?? (u.createdAt.getTime() < LAUNCH_AT.getTime() ? 'grandfathered' : 'pending_payment'),
+        accessStatus: ar?.status ?? 'pending_payment',
         paidUntil: ar?.paidUntil ?? null,
         grandfatheredUntil: ar?.grandfatheredUntil ?? null,
         effectiveAccess: eff,

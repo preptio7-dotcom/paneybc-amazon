@@ -4,7 +4,6 @@ import { getCurrentUser } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { effectiveAccess } from '@/lib/access'
 import { isPaywallEnforced } from '@/lib/paywall-flag'
-import { GRANDFATHER_UNTIL, LAUNCH_AT } from '@/lib/config'
 import { PAYWALL_COPY } from '@/lib/copy'
 
 export async function GET(request: Request) {
@@ -13,7 +12,7 @@ export async function GET(request: Request) {
     if (!currentUser) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    const user = await prisma.user.findUnique({ where: { id: currentUser.userId }, select: { createdAt: true } })
+    const user = await prisma.user.findUnique({ where: { id: currentUser.userId }, select: { id: true } })
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const [accessRow, hasResults, hasMockSessions, hasPayments] = await Promise.all([
@@ -26,23 +25,16 @@ export async function GET(request: Request) {
     const row = accessRow
       ? { status: accessRow.status as any, paidUntil: accessRow.paidUntil, grandfatheredUntil: accessRow.grandfatheredUntil, hasHistory }
       : null
-    const now = new Date()
-    const access = effectiveAccess(row, now, user.createdAt)
+    const access = effectiveAccess(row, new Date())
     const enforced = await isPaywallEnforced()
-    // Only expose the grandfather deadline for users who actually qualify.
-    const defaultGrandfathered =
-      !accessRow &&
-      user.createdAt.getTime() < LAUNCH_AT.getTime() &&
-      GRANDFATHER_UNTIL.getTime() > now.getTime()
-    const grandfatheredUntil =
-      accessRow?.grandfatheredUntil ?? (defaultGrandfathered ? GRANDFATHER_UNTIL : null)
 
     return NextResponse.json({
       access: enforced ? access : 'full',
       enforced,
       rawAccess: access,
       paidUntil: accessRow?.paidUntil ?? null,
-      grandfatheredUntil,
+      status: accessRow?.status ?? 'pending_payment',
+      locked: accessRow?.status === 'locked',
       copy: PAYWALL_COPY,
     })
   } catch (error: any) {

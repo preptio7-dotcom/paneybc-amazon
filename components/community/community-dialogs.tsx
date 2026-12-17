@@ -17,7 +17,7 @@ export function AuthDialog({ open, onOpenChange, destination }: { open: boolean;
         <DialogDescription>Log in to create discussions, comment, and vote. We’ll bring you back to this page.</DialogDescription>
       </DialogHeader>
       <Link className="community-primary" href={authHref('login', destination)}>Log in</Link>
-      <p className="text-center text-sm text-slate-600">New here? <Link className="font-semibold text-emerald-700 underline" href={authHref('signup', destination)}>Sign up for free</Link>
+      <p className="text-center text-sm text-slate-600">New here? <Link className="font-semibold text-emerald-700 underline" href={authHref('signup', destination)}>Sign up for an account</Link>
       </p>
     </DialogContent>
   </Dialog>

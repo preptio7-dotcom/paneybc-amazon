@@ -37,11 +37,11 @@ export async function generateMetadata() {
   const rounded = Math.floor(questionCount / 500) * 500
 
   return {
-    title: 'Preptio — Free CA Foundation Exam Prep for ICAP Students',
-    description: `Practice with ${rounded}+ ICAP-aligned MCQs, timed mock exams, and readiness tracking on Pakistan's free CA Foundation prep platform at preptio.com.`,
+    title: 'Preptio — CA Foundation Exam Prep for ICAP Students',
+    description: `Practice with ${rounded}+ ICAP-aligned MCQs, timed mock exams, and readiness tracking on Pakistan's CA Foundation prep platform at preptio.com.`,
     openGraph: {
-      title: 'Preptio — Free CA Foundation Exam Prep for ICAP Students',
-      description: `Practice with ${rounded}+ ICAP-aligned MCQs, attempt timed mock exams, and track your exam readiness score. Pakistan's free CA Foundation prep platform — completely free.`,
+      title: 'Preptio — CA Foundation Exam Prep for ICAP Students',
+      description: `Practice with ${rounded}+ ICAP-aligned MCQs, attempt timed mock exams, and track your exam readiness score. Pakistan's CA Foundation prep platform.`,
       url: 'https://www.preptio.com',
       siteName: 'Preptio',
       images: [
@@ -49,7 +49,7 @@ export async function generateMetadata() {
           url: 'https://www.preptio.com/og-image.png',
           width: 1200,
           height: 630,
-          alt: 'Preptio — Free CA Foundation Exam Prep',
+          alt: 'Preptio — CA Foundation Exam Prep',
         },
       ],
       type: 'website',
@@ -57,8 +57,8 @@ export async function generateMetadata() {
     twitter: {
       card: 'summary_large_image',
       site: '@PreptioOfficial',
-      title: 'Preptio — Free CA Foundation Exam Prep for ICAP Students',
-      description: `Practice with ${rounded}+ ICAP-aligned MCQs, attempt timed mock exams, and track your exam readiness score. Completely free.`,
+      title: 'Preptio — CA Foundation Exam Prep for ICAP Students',
+      description: `Practice with ${rounded}+ ICAP-aligned MCQs, attempt timed mock exams, and track your exam readiness score. Start preparing today.`,
       images: ['https://www.preptio.com/og-image.png'],
     },
     alternates: {
@@ -76,7 +76,7 @@ export default function Home() {
         '@id': 'https://www.preptio.com/#website',
         url: 'https://www.preptio.com',
         name: 'Preptio',
-        description: "Pakistan's free CA Foundation exam preparation platform for ICAP students",
+        description: "Pakistan's CA Foundation exam preparation platform for ICAP students",
         publisher: {
           '@id': 'https://www.preptio.com/#organization',
         },
@@ -92,7 +92,7 @@ export default function Home() {
         name: 'Preptio',
         url: 'https://www.preptio.com',
         logo: 'https://www.preptio.com/logo.png',
-        description: "Pakistan's free CA Foundation exam preparation platform built for ICAP students",
+        description: "Pakistan's CA Foundation exam preparation platform built for ICAP students",
         foundingDate: '2025',
         foundingLocation: 'Pakistan',
         contactPoint: {
@@ -112,7 +112,7 @@ export default function Home() {
         '@type': 'EducationalOrganization',
         name: 'Preptio',
         url: 'https://www.preptio.com',
-        description: 'Free CA Foundation MCQ practice platform for ICAP students in Pakistan',
+        description: 'CA Foundation MCQ practice platform for ICAP students in Pakistan',
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'CA Foundation Exam Preparation',
@@ -130,7 +130,7 @@ export default function Home() {
                 educationalLevel: 'CA Foundation',
                 about: 'ICAP CA Foundation Exam',
                 inLanguage: 'English',
-                isAccessibleForFree: true,
+                isAccessibleForFree: false,
                 hasCourseInstance: [
                   {
                     '@type': 'CourseInstance',
@@ -149,8 +149,6 @@ export default function Home() {
                   },
                 ],
               },
-              price: '0',
-              priceCurrency: 'PKR',
               availability: 'InStock',
             },
           ],
@@ -164,15 +162,15 @@ export default function Home() {
             name: 'What is Preptio?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: "Preptio is Pakistan's free CA Foundation exam preparation platform built for ICAP students. It offers 4,000+ ICAP-aligned MCQs, timed mock exams, custom quiz builder, and performance analytics — all completely free.",
+              text: "Preptio is a CA Foundation exam preparation platform built for ICAP students. It offers 4,000+ ICAP-aligned MCQs, timed mock exams, custom quiz builder, and performance analytics with one-time access.",
             },
           },
           {
             '@type': 'Question',
-            name: 'Is Preptio free?',
+            name: 'How much does Preptio cost?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Yes, Preptio is completely free. There is no subscription, no premium tier, and no hidden charges. All features including mock tests and analytics are free for all ICAP CA Foundation students.',
+              text: 'Preptio uses a one-time payment for lifetime full access. There are no recurring charges. All features including mock tests and analytics are included.',
             },
           },
           {
@@ -196,7 +194,7 @@ export default function Home() {
             name: 'What is the best website to practice CA Foundation MCQs in Pakistan?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Preptio (preptio.com) is the best free platform to practice CA Foundation MCQs in Pakistan. It is built specifically for ICAP students with 4,000+ aligned questions, mock tests, and performance analytics.',
+              text: 'Preptio (preptio.com) is a leading platform to practice CA Foundation MCQs in Pakistan. It is built specifically for ICAP students with 4,000+ aligned questions, mock tests, and performance analytics.',
             },
           },
         ],
@@ -213,7 +211,7 @@ export default function Home() {
         </Suspense>
         <HomepageContent />
         <section className="sr-only" aria-label="Preptio Platform Overview">
-          <h2>Free CA Foundation Preparation Platform for ICAP Candidates</h2>
+          <h2>CA Foundation Preparation Platform for ICAP Candidates</h2>
           <p>
             Preparing for CA examinations in Pakistan requires structured practice and consistent effort.
             Therefore, Preptio provides Pakistani students with unlimited access to thousands of syllabus-aligned
@@ -229,7 +227,7 @@ export default function Home() {
             In addition to timed mock tests, our platform tracks your daily practice streaks and accuracy metrics.
             Consequently, every candidate can evaluate their exam readiness before attempting the actual ICAP exam session.
             Explore our <Link href="/subjects">all CA subjects guide</Link>, read exam advice on our <Link href="/blog">student blog</Link>,
-            or start your <Link href="/practice">free practice session</Link> today.
+            or start your <Link href="/practice">practice session</Link> today.
           </p>
         </section>
       </HomeWrapper>

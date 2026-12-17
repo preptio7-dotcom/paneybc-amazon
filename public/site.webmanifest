@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Preptio - Free CA Foundation Exam Prep",
+  "name": "Preptio - CA Foundation Exam Prep",
   "short_name": "Preptio",
-  "description": "Pakistan's premier free CA Foundation exam preparation platform for ICAP students. 4,000+ ICAP-aligned MCQs, mock tests, performance analytics, and community.",
+  "description": "Pakistan's premier CA Foundation exam preparation platform for ICAP students. 4,000+ ICAP-aligned MCQs, mock tests, performance analytics, and community.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

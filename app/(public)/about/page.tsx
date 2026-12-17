@@ -102,7 +102,7 @@ export default function AboutPage() {
     {
       label: 'The Idea',
       icon: '\u{1F680}',
-      text: 'Preptio was born from a simple belief - every CA student deserves access to smart, structured, and free exam practice tools built specifically for ICAP.',
+      text: 'Preptio was born from a simple belief - every CA student deserves access to smart, structured exam practice tools built specifically for ICAP.',
     },
     {
       label: 'Today',
@@ -114,8 +114,8 @@ export default function AboutPage() {
   const valueItems: ValueItem[] = [
     {
       icon: '\u{1F196}',
-      title: 'Free for Everyone',
-      text: 'We believe exam preparation should never be locked behind a paywall. Preptio is and will always be free for all CA students.',
+      title: 'Simple One-Time Pricing',
+      text: 'Pay once and get lifetime access to every practice test and feature. No recurring charges, no surprises.',
     },
     {
       icon: '\u{1F3AF}',
@@ -202,8 +202,8 @@ export default function AboutPage() {
                       {'\u26A1'}
                     </span>
                     <div>
-                      <p className="text-3xl font-black text-slate-900">Free</p>
-                      <p className="text-sm text-text-light">Always Free to Use</p>
+                      <p className="text-3xl font-black text-slate-900">Lifetime</p>
+                      <p className="text-sm text-text-light">One-Time Access</p>
                     </div>
                   </div>
                 </div>
@@ -242,7 +242,7 @@ export default function AboutPage() {
                 </h2>
                 <p className="text-text-light text-base md:text-lg leading-relaxed max-w-xl">
                   We knew CA students in Pakistan deserved better than scattered PDFs and outdated past papers. So we
-                  built something better - for free.
+                  built something better.
                 </p>
               </FadeInSection>
             </div>
@@ -281,11 +281,11 @@ export default function AboutPage() {
               <div className="rounded-3xl bg-primary-green text-white py-10 px-6 md:py-12 md:px-10 text-center space-y-5 shadow-lg">
                 <h2 className="font-heading text-3xl md:text-4xl font-black">Ready to Start Your CA Journey?</h2>
                 <p className="text-white/90 text-base md:text-lg max-w-2xl mx-auto">
-                  Join thousands of CA students already practicing smarter with Preptio. It's completely free.
+                  Join thousands of CA students already practicing smarter with Preptio. One payment, lifetime access.
                 </p>
                 <Link href="/auth/signup" className="inline-block">
                   <Button className="bg-white text-primary-green hover:bg-slate-100 font-bold h-12 px-8">
-                    Create Free Account {'\u2192'}
+                    Create Account {'\u2192'}
                   </Button>
                 </Link>
               </div>

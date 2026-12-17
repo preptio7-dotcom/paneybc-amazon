@@ -307,7 +307,7 @@ export default function DemoTestClient() {
                 <p className="text-text-dark font-semibold">Demo test is currently disabled.</p>
                 <p className="text-text-light text-sm">Please sign in to access full practice.</p>
                 <div className="flex flex-col gap-2">
-                  <Button onClick={() => router.push('/auth/signup')}>Create Free Account</Button>
+                  <Button onClick={() => router.push('/auth/signup')}>Create Account</Button>
                   <Button variant="outline" onClick={() => router.push('/auth/login')}>Log In</Button>
                 </div>
               </>
@@ -341,7 +341,7 @@ export default function DemoTestClient() {
                   Unlock full practice mode, explanations, and progress tracking by signing in.
                 </p>
                 <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
-                  <Button onClick={() => router.push('/auth/signup')}>Create Free Account</Button>
+                  <Button onClick={() => router.push('/auth/signup')}>Create Account</Button>
                   <Button variant="outline" onClick={() => router.push('/auth/login')}>Log In</Button>
                   <Button variant="ghost" onClick={() => window.location.reload()}>Try Another Demo</Button>
                 </div>

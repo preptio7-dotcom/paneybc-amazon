@@ -3,9 +3,9 @@ import AuthSignupPage from '../../auth/signup/page'
 import { buildPublicMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = buildPublicMetadata({
-  title: 'Sign Up Free | Preptio',
+  title: 'Sign Up | Preptio',
   description:
-    'Create your free Preptio account. 4,000+ ICAP MCQs, mock tests, and analytics - completely free forever.',
+    'Create your Preptio account. 4,000+ ICAP MCQs, mock tests, and analytics with one-time access.',
   path: '/signup',
 })
 

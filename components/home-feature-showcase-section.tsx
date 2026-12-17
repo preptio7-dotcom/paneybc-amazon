@@ -44,7 +44,7 @@ const FEATURE_ITEMS: FeatureItem[] = [
       'Pick 10 to 100 questions',
       'Instant personalized test',
     ],
-    ctaLabel: 'Build Your Quiz Free',
+    ctaLabel: 'Build Your Quiz',
     ctaHref: '/custom-quiz',
   },
   {
@@ -80,7 +80,7 @@ const FEATURE_ITEMS: FeatureItem[] = [
       'Randomized ratio each attempt',
       'Detailed results breakdown',
     ],
-    ctaLabel: 'Try a Mock Test Free',
+    ctaLabel: 'Try a Mock Test',
     ctaHref: '/practice/bae-mock',
   },
   {
@@ -520,7 +520,7 @@ export function HomeFeatureShowcaseSection({
           </h2>
           <div className="mx-auto mt-4 h-[3px] w-10 rounded bg-[#16a34a]" />
           <p className="mt-3 text-[14px] md:text-[16px] text-[#64748b] max-w-3xl mx-auto">
-            Everything you need to prepare for your CA exams — beautifully designed and completely free.
+            Everything you need to prepare for your CA exams — beautifully designed and built for CA students.
           </p>
         </div>
 

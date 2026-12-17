@@ -21,7 +21,7 @@ export const revalidate = 3600
 export const metadata: Metadata = buildPublicMetadata({
   title: 'Blog | CA Exam Tips & Study Guides | Preptio',
   description:
-    'CA exam tips, study guides and ICAP news for CA Foundation students in Pakistan. Free resources on Preptio.',
+    'CA exam tips, study guides and ICAP news for CA Foundation students in Pakistan. Study resources on Preptio.',
   path: '/blog',
 })
 

@@ -203,7 +203,7 @@ export default function SubjectsPage() {
               <span>&middot;</span>
               <span>{totalQuestions.toLocaleString()}+ Total Questions</span>
               <span>&middot;</span>
-              <span>100% Free to Practice</span>
+              <span>One-Time Access</span>
             </div>
           </div>
 

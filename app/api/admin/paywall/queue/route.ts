@@ -70,8 +70,7 @@ export async function GET(request: NextRequest) {
       createdAt: r.user.createdAt,
       effectiveAccess: effectiveAccess(
         { status: r.status as any, paidUntil: r.paidUntil, grandfatheredUntil: r.grandfatheredUntil },
-        now,
-        r.user.createdAt
+        now
       ),
     }))
 

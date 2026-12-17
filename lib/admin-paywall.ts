@@ -204,18 +204,11 @@ export async function listAccessQueue(opts: { filter?: string; page?: number; pa
   } else if (filter === 'paid') {
     where.paidUntil = { gt: now }
   } else if (filter === 'expired_unpaid') {
+    // Grandfathering no longer grants access, so these users belong here too.
     where.status = { notIn: ['locked'] }
     where.OR = [
       { paidUntil: null },
       { paidUntil: { lte: now } },
-    ]
-    where.AND = [
-      {
-        OR: [
-          { status: { not: 'grandfathered' } },
-          { grandfatheredUntil: { lte: now } },
-        ],
-      },
     ]
   } else {
     where.status = 'pending_payment'

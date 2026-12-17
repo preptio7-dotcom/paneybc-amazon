@@ -338,7 +338,7 @@ export default function PracticePage() {
                         Sign up to save your progress, or try a quick demo first.
                     </p>
                     <div className="flex flex-col gap-2">
-                        <Button onClick={() => router.push('/auth/signup')}>Create Free Account</Button>
+                        <Button onClick={() => router.push('/auth/signup')}>Create Account</Button>
                         <Button variant="outline" onClick={() => router.push('/demo')}>Try Demo</Button>
                         <Button variant="ghost" onClick={() => router.push('/auth/login')}>Log In</Button>
                         <Button variant="outline" onClick={() => router.push(`/subjects/${encodeURIComponent(String(code || ''))}`)}>Back to Subject</Button>

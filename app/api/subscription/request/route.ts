@@ -4,6 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { uploadBufferToR2 } from '@/lib/r2-storage'
+import { getPrices } from '@/lib/admin-paywall'
+import { sendNewSubscriptionRequestEmail } from '@/lib/email-service'
 import crypto from 'crypto'
 
 export async function POST(request: NextRequest) {
@@ -89,7 +91,26 @@ export async function POST(request: NextRequest) {
         paymentMethod: paymentMethod.displayName,
         status: 'pending',
       },
+      include: { user: { select: { name: true, email: true } } },
     })
+
+    // Notify the admin inbox so access can be approved quickly. A failed
+    // email never fails the student's request.
+    try {
+      const { onetimePkr } = await getPrices()
+      const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
+      await sendNewSubscriptionRequestEmail({
+        userName: subscriptionRequest.user?.name || 'Student',
+        userEmail: subscriptionRequest.user?.email || '',
+        amountPkr: onetimePkr,
+        paymentMethod: paymentMethod.displayName,
+        paymentDetails: paymentDetails || undefined,
+        requestId: subscriptionRequest.id,
+        adminUrl: `${baseUrl}/admin/subscriptions`,
+      })
+    } catch (emailError) {
+      console.error('Failed to notify admin about subscription request:', emailError)
+    }
 
     return NextResponse.json({
       success: true,

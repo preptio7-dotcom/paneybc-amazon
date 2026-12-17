@@ -7,23 +7,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge'
 import { Navigation } from '@/components/navigation'
 import { PRICING_COPY } from '@/lib/copy'
-import { GRANDFATHER_UNTIL } from '@/lib/config'
 import { useAuth } from '@/lib/auth-context'
-
-const ONE_DAY_MS = 24 * 60 * 60 * 1000
 
 type AccessInfo = {
   access: 'full' | 'readonly' | 'blocked'
   paidUntil: string | null
-  grandfatheredUntil: string | null
-}
-
-function formatDate(value: string | Date) {
-  return new Date(value).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
 }
 
 export default function PricingPage() {
@@ -31,12 +19,6 @@ export default function PricingPage() {
   const [onetimePkr, setOnetimePkr] = useState(300)
   const [paywallEnabled, setPaywallEnabled] = useState(true)
   const [accessInfo, setAccessInfo] = useState<AccessInfo | null>(null)
-  const [countdown, setCountdown] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  })
 
   // Fetch the one-time price (no auth needed)
   useEffect(() => {
@@ -55,25 +37,6 @@ export default function PricingPage() {
     }
   }, [])
 
-  // Countdown to grandfather deadline
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date()
-      const diff = GRANDFATHER_UNTIL.getTime() - now.getTime()
-      if (diff <= 0) {
-        setCountdown({ days: 0, hours: 0, minutes: 0, seconds: 0 })
-        clearInterval(interval)
-        return
-      }
-      const days = Math.floor(diff / ONE_DAY_MS)
-      const hours = Math.floor((diff % ONE_DAY_MS) / (60 * 60 * 1000))
-      const minutes = Math.floor((diff % (60 * 60 * 1000)) / (60 * 1000))
-      const seconds = Math.floor((diff % (60 * 1000)) / 1000)
-      setCountdown({ days, hours, minutes, seconds })
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
-
   // Check user access when logged in (non-blocking)
   useEffect(() => {
     if (!user) {
@@ -86,7 +49,6 @@ export default function PricingPage() {
         setAccessInfo({
           access: data.access,
           paidUntil: data.paidUntil ?? null,
-          grandfatheredUntil: data.grandfatheredUntil ?? null,
         })
       })
       .catch(() => setAccessInfo(null))
@@ -96,9 +58,6 @@ export default function PricingPage() {
   const now = Date.now()
   const isPaid = Boolean(
     accessInfo?.paidUntil && new Date(accessInfo.paidUntil).getTime() > now
-  )
-  const isGrandfathered = Boolean(
-    accessInfo?.grandfatheredUntil && new Date(accessInfo.grandfatheredUntil).getTime() > now
   )
   const hasPaidAccess = isLoggedIn && isPaid
 
@@ -128,40 +87,6 @@ export default function PricingPage() {
             {PRICING_COPY.pageSubtitle}
           </p>
         </div>
-
-        {/* Grandfather banner (hidden when the beta paywall is off) */}
-        {paywallEnabled && (countdown.days > 0 || countdown.hours > 0 || countdown.minutes > 0 || countdown.seconds > 0 ? (
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-6 text-center sm:text-left">
-              <div className="flex items-center justify-center sm:justify-start gap-3 mb-2">
-                <span className="text-emerald-700">🎓</span>
-                <span className="font-semibold text-emerald-800 text-sm">
-                  {PRICING_COPY.grandfatherBanner}
-                </span>
-              </div>
-              <div className="flex items-center justify-center sm:justify-start gap-2 mt-2">
-                <span className="text-xs font-bold text-emerald-700">
-                  {PRICING_COPY.grandfatherCountdownPrefix}
-                </span>
-                <span className="text-sm font-mono text-emerald-800">
-                  {String(countdown.days).padStart(2, '0')}d{' '}
-                  {String(countdown.hours).padStart(2, '0')}h{' '}
-                  {String(countdown.minutes).padStart(2, '0')}m{' '}
-                  {String(countdown.seconds).padStart(2, '0')}s
-                </span>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
-            <div className="rounded-xl border border-green-100 bg-green-50 p-6 text-center">
-              <p className="font-semibold text-green-800 text-sm">
-                Grandfathered access ended on 31 January 2027. Get full access with a one-time
-                payment below.
-              </p>
-            </div>
-          </div>
-        ))}
 
         {/* Plan */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -209,21 +134,8 @@ export default function PricingPage() {
             </Card>
           </div>
 
-          {/* Grandfathered user: free access now, can pay early */}
-          {paywallEnabled && isLoggedIn && isGrandfathered && !isPaid && (
-            <div className="mt-10 max-w-2xl mx-auto rounded-xl border border-emerald-100 bg-emerald-50 p-6 text-center">
-              <p className="font-semibold text-emerald-800 text-sm mb-2">
-                You have free access until {formatDate(accessInfo?.grandfatheredUntil ?? GRANDFATHER_UNTIL)}.
-              </p>
-              <p className="text-emerald-700 text-xs">
-                You can pay the one-time fee now — your lifetime access starts after your free
-                access ends, so you lose nothing. Your progress is always saved.
-              </p>
-            </div>
-          )}
-
-          {/* Logged in but no free/paid access */}
-          {paywallEnabled && isLoggedIn && accessInfo?.access !== 'full' && !isPaid && !isGrandfathered && (
+          {/* Logged in but no active access */}
+          {paywallEnabled && isLoggedIn && accessInfo?.access !== 'full' && !isPaid && (
             <div className="mt-10 max-w-2xl mx-auto rounded-xl border border-amber-100 bg-amber-50 p-6 text-center">
               <p className="font-semibold text-amber-800 text-sm mb-2">
                 You don&apos;t have active access yet. Make a one-time payment and share your

@@ -141,7 +141,7 @@ export function HeroSection({
                 onClick={handlePrimaryClick}
               >
                 <span className="relative z-[2] inline-flex items-center gap-2">
-                  {user ? 'Start Practicing Now' : 'Get Started Free'}
+                  {user ? 'Start Practicing Now' : 'Get Started'}
                   <ArrowRight size={20} />
                 </span>
               </Button>
@@ -167,7 +167,7 @@ export function HeroSection({
 
             <div className="mt-5 flex flex-wrap gap-[10px] justify-center sm:justify-start">
               {[
-                'Free to Use',
+                'Lifetime Access',
                 `${questionStat} Questions`,
                 'Built for ICAP',
               ].map((badgeText) => (

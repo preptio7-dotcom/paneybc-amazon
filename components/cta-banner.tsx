@@ -71,7 +71,7 @@ export function CTABanner({ themeVariant = 'dark' }: { themeVariant?: HomepageTh
             onClick={handleStartClick}
           >
             <span className="relative z-[2] inline-flex items-center gap-2">
-              Get Started Free
+              Get Started
               <ArrowRight size={20} />
             </span>
             <span
@@ -93,7 +93,7 @@ export function CTABanner({ themeVariant = 'dark' }: { themeVariant?: HomepageTh
           </Button>
         </div>
         <p className={`mt-4 text-[0.8rem] ${isDark ? 'text-white/75' : 'text-text-light'}`}>
-          {'\u{1F512}'} No credit card required {'\u00B7'} 100% Free {'\u00B7'} Cancel anytime
+          {'\u{1F512}'} One-time payment {'\u00B7'} Lifetime access {'\u00B7'} No recurring charges
         </p>
       </div>
       <style jsx>{`

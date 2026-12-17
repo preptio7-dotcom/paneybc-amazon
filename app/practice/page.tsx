@@ -4,8 +4,8 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 
 export const metadata: Metadata = {
-    title: 'Free CA Foundation MCQ Practice | Preptio',
-    description: 'Practice 200+ free MCQs for CA Foundation — Business & Commercial Knowledge, Fundamentals of Accounting, Quantitative Aptitude, and Business Economics. No signup required.',
+    title: 'CA Foundation MCQ Practice | Preptio',
+    description: 'Practice 200+ CA Foundation MCQs — Business & Commercial Knowledge, Fundamentals of Accounting, Quantitative Aptitude, and Business Economics. Create an account to save your progress.',
 }
 
 // Fetch a stable pool ordered by id (deterministic, cacheable).
@@ -47,7 +47,7 @@ export default async function PracticePage() {
                         href="/signup"
                         className="text-sm font-medium text-white bg-green-600 hover:bg-green-700 px-5 py-2 rounded-full transition-colors shadow-sm"
                     >
-                        Sign Up Free
+                        Sign Up
                     </Link>
                 </div>
             </header>
@@ -56,17 +56,17 @@ export default async function PracticePage() {
             <section className="bg-white border-b border-gray-100 py-16 px-4">
                 <div className="max-w-4xl mx-auto text-center">
                     <h1 className="text-3xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4">
-                        Free CA Foundation MCQ Practice
+                        CA Foundation MCQ Practice
                     </h1>
                     <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-                        200+ questions across all 4 subjects. No account needed — just start practicing.
+                        200+ questions across all 4 subjects. Create an account to save your progress.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
                         <Link
                             href="/signup"
                             className="inline-flex items-center justify-center px-8 py-3.5 text-base font-bold text-white bg-green-600 border border-transparent rounded-full shadow-lg hover:bg-green-700 hover:-translate-y-0.5 transition-all w-full sm:w-auto"
                         >
-                            Practice 5,000+ Questions Free <span className="ml-2">→</span>
+                            Practice 5,000+ Questions <span className="ml-2">→</span>
                         </Link>
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-3 text-sm font-medium text-gray-600">
@@ -96,14 +96,14 @@ export default async function PracticePage() {
                             You've seen 200 questions. There are 5,000+ more waiting.
                         </h2>
                         <p className="text-lg text-gray-600 mb-10 max-w-xl mx-auto">
-                            Track your progress, build streaks, and master every topic — completely free.
+                            Track your progress, build streaks, and master every topic with one-time access.
                         </p>
                         <div className="flex flex-col items-center gap-5">
                             <Link
                                 href="/signup"
                                 className="inline-flex items-center justify-center px-10 py-4 text-lg font-bold text-white bg-green-600 border border-transparent rounded-full shadow-xl hover:bg-green-700 hover:scale-105 transition-all"
                             >
-                                Create Free Account <span className="ml-2">→</span>
+                                Create Account <span className="ml-2">→</span>
                             </Link>
                             <Link href="/login" className="text-green-700 font-medium hover:underline flex items-center gap-1 group">
                                 Already have an account? Sign in <span className="group-hover:translate-x-1 transition-transform">→</span>
@@ -121,10 +121,10 @@ export default async function PracticePage() {
                     <Link href="/terms" className="hover:text-gray-900 transition-colors">Terms</Link>
                     <Link href="/contact" className="hover:text-gray-900 transition-colors">Contact</Link>
                 </div>
-                <p>© {new Date().getFullYear()} Preptio. Free CA Foundation Exam Preparation.</p>
+                <p>© {new Date().getFullYear()} Preptio. CA Foundation Exam Preparation.</p>
                 <div className="flex justify-center mt-6">
                     <Link href="/practice" className="text-[10px] text-white opacity-0 pointer-events-none select-none">
-                        Free Practice MCQs
+                        Practice MCQs
                     </Link>
                 </div>
             </footer>

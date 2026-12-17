@@ -189,3 +189,101 @@ If you have questions about this decision or would like to resubmit your request
     return { success: false, error: String(error) }
   }
 }
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/**
+ * Notifies the admin inbox (SMTP_USER) when a student submits a new
+ * subscription request, so access can be approved quickly.
+ */
+export async function sendNewSubscriptionRequestEmail(params: {
+  userName: string
+  userEmail: string
+  amountPkr: number
+  paymentMethod: string
+  paymentDetails?: string
+  requestId: string
+  adminUrl: string
+}) {
+  const adminEmail = process.env.SMTP_USER
+  if (!adminEmail) {
+    console.warn('[Email] SMTP_USER is not set; skipping new-subscription notification')
+    return { success: false, error: 'SMTP_USER not configured' }
+  }
+
+  const userName = escapeHtml(params.userName || 'Student')
+  const userEmail = escapeHtml(params.userEmail || '—')
+  const paymentMethod = escapeHtml(params.paymentMethod || '—')
+  const paymentDetails = params.paymentDetails ? escapeHtml(params.paymentDetails) : '—'
+  const adminUrl = escapeHtml(params.adminUrl)
+  const amount = params.amountPkr.toLocaleString()
+  const requestId = escapeHtml(params.requestId)
+
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <div style="background: #0F7938; padding: 20px; text-align: center; color: white; border-radius: 8px 8px 0 0;">
+        <h1 style="margin: 0; font-size: 24px;">🔔 New subscription request</h1>
+      </div>
+
+      <div style="background: #f9f9f9; padding: 30px; border: 1px solid #ddd; border-radius: 0 0 8px 8px;">
+        <p style="font-size: 15px; color: #333; line-height: 1.6; margin-top: 0;">
+          A student submitted a payment proof and is waiting for access.
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 4px; overflow: hidden; margin: 20px 0;">
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Student</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;"><strong>${userName}</strong></td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Email</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">${userEmail}</td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Plan</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">Full Access (one-time)</td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Amount</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;"><strong>PKR ${amount}</strong></td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Payment method</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">${paymentMethod}</td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px; border-bottom: 1px solid #eee;">Reference / details</td><td style="padding: 10px 14px; color: #222; font-size: 14px; border-bottom: 1px solid #eee;">${paymentDetails}</td></tr>
+          <tr><td style="padding: 10px 14px; color: #777; font-size: 13px;">Request ID</td><td style="padding: 10px 14px; color: #222; font-size: 14px;">${requestId}</td></tr>
+        </table>
+
+        <p style="text-align: center; margin: 24px 0 8px 0;">
+          <a href="${adminUrl}" style="display: inline-block; background: #0F7938; color: white; text-decoration: none; padding: 12px 22px; border-radius: 6px; font-weight: bold; font-size: 14px;">
+            Open admin subscriptions
+          </a>
+        </p>
+        <p style="text-align: center; color: #999; font-size: 12px; margin: 8px 0 0 0;">
+          Verify the payment, then approve to activate access.
+        </p>
+      </div>
+    </div>
+  `
+
+  const textContent = `
+New subscription request
+
+Student: ${params.userName || 'Student'}
+Email: ${params.userEmail || '—'}
+Plan: Full Access (one-time)
+Amount: PKR ${amount}
+Payment method: ${params.paymentMethod || '—'}
+Reference / details: ${params.paymentDetails || '—'}
+Request ID: ${params.requestId}
+
+Open admin subscriptions: ${params.adminUrl}
+  `
+
+  try {
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || adminEmail || 'noreply@preptio.com',
+      to: adminEmail,
+      subject: `🔔 New subscription request: ${params.userName || 'Student'} (PKR ${amount})`,
+      text: textContent,
+      html: htmlContent,
+    })
+    return { success: true }
+  } catch (error) {
+    console.error('Failed to send new-subscription admin email:', error)
+    return { success: false, error: String(error) }
+  }
+}

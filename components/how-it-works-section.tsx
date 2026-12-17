@@ -18,9 +18,9 @@ const STEPS: StepItem[] = [
   {
     number: '01',
     icon: UserPlus,
-    title: 'Create Your Free Account',
+    title: 'Create Your Account',
     description:
-      'Sign up in under 30 seconds - no credit card, no payment, completely free. Just your name and email.',
+      'Sign up in under 30 seconds with just your name and email.',
   },
   {
     number: '02',
@@ -193,11 +193,11 @@ export function HowItWorksSection({
         <div className="mt-12 text-center">
           <Link href="/auth/signup">
             <Button className="bg-primary-green hover:bg-primary-green/90 gap-2">
-              Start Practicing Free
+              Start Practicing
               <ArrowRight size={18} />
             </Button>
           </Link>
-          <p className="mt-3 text-sm text-text-light">No credit card required. 100% free.</p>
+          <p className="mt-3 text-sm text-text-light">One-time payment. Lifetime access.</p>
         </div>
       </div>
     </section>
