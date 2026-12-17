@@ -28,7 +28,9 @@ the repository file.
 
 If the build fails with `EMFILE: too many open files`, the file-descriptor
 limit was not raised. Add `ulimit -n 65536` to both the `preBuild` and `build`
-phases (as in `amplify.yml`).
+phases (as in `amplify.yml`). As a second layer of defence, `npm run build`
+loads `scripts/limit-fs-concurrency.cjs`, which caps concurrent file reads
+during Next's build trace (default 128; tune with `PREPTIO_FS_CONCURRENCY`).
 
 ## Environment variables
 

@@ -6,7 +6,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "next build --webpack",
+    "build": "node --require ./scripts/limit-fs-concurrency.cjs ./node_modules/next/dist/bin/next build --webpack",
     "backfill:avatars": "node scripts/backfill-avatars.js",
     "dev": "prisma generate && next dev --webpack",
     "lint": "eslint .",
