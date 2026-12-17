@@ -105,6 +105,8 @@ export async function POST(request: NextRequest) {
     let adsFreeUntil: Date | null = null
     let paidUntil: Date | null = null
     let periodMonths = 0
+    let emailSent: boolean | null = null
+    let emailError: string | null = null
     if (action === 'approve') {
       const now = new Date()
       // One-time purchase = lifetime access (100 years).
@@ -191,6 +193,8 @@ export async function POST(request: NextRequest) {
         subscriptionRequest.user.name,
         amountPkr
       )
+      emailSent = emailResult.success
+      emailError = emailResult.success ? null : emailResult.error ?? 'Unknown email error'
       
       if (!emailResult.success) {
         console.error('Email notification failed:', emailResult.error)
@@ -215,6 +219,8 @@ export async function POST(request: NextRequest) {
         rejectionReason,
         onetimePkr
       )
+      emailSent = emailResult.success
+      emailError = emailResult.success ? null : emailResult.error ?? 'Unknown email error'
       
       if (!emailResult.success) {
         console.error('Rejection email failed:', emailResult.error)
@@ -240,6 +246,8 @@ export async function POST(request: NextRequest) {
       success: true,
       message: `Subscription request ${action}ed successfully`,
       updated,
+      emailSent,
+      emailError,
     })
   } catch (error: any) {
     console.error('Error processing subscription request:', error)

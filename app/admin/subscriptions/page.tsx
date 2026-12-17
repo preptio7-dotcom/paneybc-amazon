@@ -99,15 +99,24 @@ export default function AdminSubscriptionsPage() {
         body: JSON.stringify({ requestId, action: 'approve' }),
       })
 
+      const data = await response.json().catch(() => ({}))
       if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || 'Failed to approve')
+        throw new Error(data.error || 'Failed to approve')
       }
 
-      toast({
-        title: 'Approved',
-        description: 'Subscription request approved successfully',
-      })
+      if (data.emailSent === false) {
+        toast({
+          title: 'Approved, but email failed',
+          description:
+            'Access was granted, but the confirmation email could not be sent. Check SMTP settings.',
+          variant: 'destructive',
+        })
+      } else {
+        toast({
+          title: 'Approved',
+          description: 'Subscription request approved successfully. Confirmation email sent.',
+        })
+      }
 
       setShowPreview(false)
       setSelectedRequest(null)
