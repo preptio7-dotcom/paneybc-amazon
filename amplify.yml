@@ -3,12 +3,16 @@ frontend:
   phases:
     preBuild:
       commands:
+        # Next's build trace opens many files at once; the default limit in
+        # the build container is too low and causes EMFILE.
+        - ulimit -n 65536
         - nvm install 24
         - nvm use 24
         - node -v
         - npm ci --no-audit --no-fund
     build:
       commands:
+        - ulimit -n 65536
         # The app is large; give the webpack build headroom on the build instance.
         - NODE_OPTIONS=--max-old-space-size=6144 npm run build
   artifacts:

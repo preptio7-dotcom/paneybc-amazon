@@ -16,11 +16,19 @@ alternative to Vercel.
 
 `amplify.yml` in the repo root is used automatically:
 
+- `ulimit -n 65536` (Next's build trace can hit `EMFILE` otherwise)
 - `npm ci`
 - `npm run build` (`next build --webpack`)
 - artifacts from `.next`
 
 If Amplify asks for build settings in the console, keep the same commands.
+Make sure the app is set to use the repository's `amplify.yml`; if the log
+shows `npm install` instead of `npm ci`, the console build spec is overriding
+the repository file.
+
+If the build fails with `EMFILE: too many open files`, the file-descriptor
+limit was not raised. Add `ulimit -n 65536` to both the `preBuild` and `build`
+phases (as in `amplify.yml`).
 
 ## Environment variables
 
