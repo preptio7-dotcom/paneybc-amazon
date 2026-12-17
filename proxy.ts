@@ -120,35 +120,27 @@ async function fetchIpAccessStatus(request: NextRequest) {
     }
     const sql = globalForMiddleware.neonSql
 
-    // Check whitelist first — whitelisted IPs are never blocked
-    const whitelist = await sql`SELECT 1 FROM whitelisted_ips WHERE ip_address = ${ip} LIMIT 1`
-    if (whitelist.length > 0) {
-      const result = { isBlocked: false }
-      ipCache.set(ip, { result, expiresAt: Date.now() + 15_000 })
-      return result
-    }
-
-    // Check exact IP block
-    const blocked = await sql`SELECT reason FROM blocked_ips WHERE ip_address = ${ip} AND is_active = true LIMIT 1`
-    if (blocked.length > 0) {
-      const result = { isBlocked: true, blockedReason: String(blocked[0].reason || '') }
-      ipCache.set(ip, { result, expiresAt: Date.now() + 15_000 })
-      return result
-    }
-
-    // Check subnet blocks (/24) — extract first 3 octets and match
+    // One round-trip instead of three sequential queries.
     const parts = ip.split('.')
-    if (parts.length === 4) {
-      const subnetPrefix = `${parts[0]}.${parts[1]}.${parts[2]}.0/24`
-      const subnetBlocked = await sql`SELECT reason FROM blocked_ips WHERE ip_address = ${subnetPrefix} AND is_active = true AND is_subnet = true LIMIT 1`
-      if (subnetBlocked.length > 0) {
-        const result = { isBlocked: true, blockedReason: String(subnetBlocked[0].reason || '') }
-        ipCache.set(ip, { result, expiresAt: Date.now() + 15_000 })
-        return result
-      }
+    const subnetPrefix = parts.length === 4 ? `${parts[0]}.${parts[1]}.${parts[2]}.0/24` : ''
+    const rows = await sql`
+      SELECT
+        EXISTS (SELECT 1 FROM whitelisted_ips WHERE ip_address = ${ip} LIMIT 1) AS whitelisted,
+        (SELECT reason FROM blocked_ips WHERE ip_address = ${ip} AND is_active = true LIMIT 1) AS blocked_reason,
+        (SELECT reason FROM blocked_ips WHERE ip_address = ${subnetPrefix} AND is_active = true AND is_subnet = true LIMIT 1) AS subnet_reason
+    `
+    const record = (rows[0] || {}) as {
+      whitelisted?: boolean
+      blocked_reason?: string | null
+      subnet_reason?: string | null
     }
 
-    const result = { isBlocked: false }
+    let result: { isBlocked: boolean; blockedReason?: string } = { isBlocked: false }
+    if (!record.whitelisted) {
+      const reason = record.blocked_reason || (parts.length === 4 ? record.subnet_reason : null)
+      if (reason) result = { isBlocked: true, blockedReason: String(reason) }
+    }
+
     ipCache.set(ip, { result, expiresAt: Date.now() + 15_000 })
     return result
   } catch (error) {

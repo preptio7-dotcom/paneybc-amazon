@@ -211,12 +211,19 @@ export async function sendNewSubscriptionRequestEmail(params: {
   paymentDetails?: string
   requestId: string
   adminUrl: string
+  recipients?: string[]
 }) {
-  const adminEmail = process.env.SMTP_USER
-  if (!adminEmail) {
-    console.warn('[Email] SMTP_USER is not set; skipping new-subscription notification')
-    return { success: false, error: 'SMTP_USER not configured' }
+  const recipients = Array.from(
+    new Set((params.recipients || []).map((email) => email.trim()).filter(Boolean))
+  )
+  if (recipients.length === 0 && process.env.SMTP_USER) {
+    recipients.push(process.env.SMTP_USER)
   }
+  if (recipients.length === 0) {
+    console.warn('[Email] No admin recipients configured; skipping new-subscription notification')
+    return { success: false, error: 'No admin recipients configured' }
+  }
+  const [primaryRecipient, ...bccRecipients] = recipients
 
   const userName = escapeHtml(params.userName || 'Student')
   const userEmail = escapeHtml(params.userEmail || '—')
@@ -275,8 +282,9 @@ Open admin subscriptions: ${params.adminUrl}
 
   try {
     await transporter.sendMail({
-      from: process.env.SMTP_FROM || adminEmail || 'noreply@preptio.com',
-      to: adminEmail,
+      from: process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@preptio.com',
+      to: primaryRecipient,
+      bcc: bccRecipients.length > 0 ? bccRecipients : undefined,
       subject: `🔔 New subscription request: ${params.userName || 'Student'} (PKR ${amount})`,
       text: textContent,
       html: htmlContent,

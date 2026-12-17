@@ -99,6 +99,13 @@ export async function POST(request: NextRequest) {
     try {
       const { onetimePkr } = await getPrices()
       const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
+      const adminUsers = await prisma.user
+        .findMany({
+          where: { role: { in: ['admin', 'super_admin'] } },
+          select: { email: true },
+          orderBy: { createdAt: 'asc' },
+        })
+        .catch(() => [])
       await sendNewSubscriptionRequestEmail({
         userName: subscriptionRequest.user?.name || 'Student',
         userEmail: subscriptionRequest.user?.email || '',
@@ -107,6 +114,7 @@ export async function POST(request: NextRequest) {
         paymentDetails: paymentDetails || undefined,
         requestId: subscriptionRequest.id,
         adminUrl: `${baseUrl}/admin/subscriptions`,
+        recipients: adminUsers.map((admin) => admin.email),
       })
     } catch (emailError) {
       console.error('Failed to notify admin about subscription request:', emailError)
