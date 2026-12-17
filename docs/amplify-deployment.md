@@ -1,7 +1,7 @@
-# Deploying Preptio on AWS Amplify Hosting
+# Deploying Preptio on AWS Amplify (Gen 3)
 
-This branch is prepared for AWS Amplify Hosting (Next.js SSR compute), as an
-alternative to Vercel.
+This repository is prepared for **AWS Amplify (Gen 3)** hosting, as an
+alternative to Vercel. The Amplify app is `paneybc-amazon`.
 
 ## Requirements
 
@@ -14,23 +14,35 @@ alternative to Vercel.
 
 ## Build settings
 
-`amplify.yml` in the repo root is used automatically:
+Amplify Gen 3 reads `amplify.jsonc` from the repository root:
 
-- `ulimit -n 65536` (Next's build trace can hit `EMFILE` otherwise)
-- `npm ci`
-- `npm run build` (`next build --webpack`)
-- artifacts from `.next`
+```jsonc
+{
+  "name": "paneybc-amazon",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  }
+}
+```
 
-If Amplify asks for build settings in the console, keep the same commands.
-Make sure the app is set to use the repository's `amplify.yml`; if the log
-shows `npm install` instead of `npm ci`, the console build spec is overriding
-the repository file.
+The Next.js adapter **is** the build command. Don't use `npm run build` as the
+Amplify build command: the adapter runs the Next.js build itself and writes the
+hosting manifest to `.amplify`. Deploying the plain `.next` output produces a
+"successful" deployment where every URL returns `404 Not Found`.
 
-If the build fails with `EMFILE: too many open files`, the file-descriptor
-limit was not raised. Add `ulimit -n 65536` to both the `preBuild` and `build`
-phases (as in `amplify.yml`). As a second layer of defence, `npm run build`
-loads `scripts/limit-fs-concurrency.cjs`, which caps concurrent file reads
-during Next's build trace (default 128; tune with `PREPTIO_FS_CONCURRENCY`).
+If you use the console's **Edit build configuration** form, enter the same
+values: install `npm ci`, build `npx @aws-amplifygen3/adapter-nextjs`, output
+directory `.amplify`.
+
+### EMFILE during the build
+
+`next.config.mjs` imports `scripts/limit-fs-concurrency.cjs`, which caps
+concurrent `fs.promises` reads during Next's build trace (default 128; tune
+with `PREPTIO_FS_CONCURRENCY`). `npm run build` loads it too. This avoids
+`EMFILE: too many open files` on build containers with low file-descriptor
+limits.
 
 ## Environment variables
 
@@ -79,8 +91,10 @@ workflows with `PREPTIO_BASE_URL` and `PUBLISH_CRON_SECRET` repository secrets.
 
 ## Deploy
 
-1. Push this branch to the `paneybc-amazon` repository.
-2. In Amplify, connect the repository and branch.
+1. Commit `amplify.jsonc` and push it to the `paneybc-amazon` repository.
+2. Merge to `main` (the `production` environment tracks `main`).
 3. Add the environment variables above.
-4. Deploy, then attach the custom domain and update `COOKIE_DOMAIN` /
+4. Redeploy, then open `https://paneybc-amazon.amplify.app/` and confirm it
+   returns the app instead of `404 Not Found`.
+5. Attach the custom domain and update `COOKIE_DOMAIN` /
    `NEXT_PUBLIC_APP_URL` if needed.

@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+// Cap concurrent fs I/O during the build trace (prevents EMFILE on CI
+// containers with low file-descriptor limits, e.g. AWS Amplify).
+import './scripts/limit-fs-concurrency.cjs'
 import createBundleAnalyzer from '@next/bundle-analyzer'
 
 const withBundleAnalyzer = createBundleAnalyzer({

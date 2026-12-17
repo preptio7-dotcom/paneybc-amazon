@@ -13,6 +13,10 @@ const fs = require('fs')
 const fsp = fs.promises
 const limit = Math.max(1, Number(process.env.PREPTIO_FS_CONCURRENCY || 128))
 
+// next.config.mjs loads this at startup, before Next sets NEXT_PHASE, so the
+// decision is made per call. Outside `next build` (dev/start) it's a no-op.
+const isBuild = () => process.env.NEXT_PHASE === 'phase-production-build'
+
 if (limit < 1024) {
   let active = 0
   const queue = []
@@ -42,6 +46,7 @@ if (limit < 1024) {
   for (const name of ['readFile', 'stat', 'lstat', 'realpath']) {
     const original = fsp[name]
     if (typeof original !== 'function') continue
-    fsp[name] = (...args) => schedule(() => original.apply(fsp, args))
+    fsp[name] = (...args) =>
+      isBuild() ? schedule(() => original.apply(fsp, args)) : original.apply(fsp, args)
   }
 }

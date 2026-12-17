@@ -21,7 +21,8 @@ npm start
 
 This repository is prepared for **AWS Amplify Hosting** (Next.js SSR compute).
 
-- `amplify.yml` contains the Amplify build specification.
+- `amplify.jsonc` configures the Amplify Gen 3 build (Next.js adapter,
+  `.amplify` output).
 - `docs/amplify-deployment.md` covers environment variables, cron jobs, and
   differences from Vercel.
 - The `crons` in `vercel.json` do not run on Amplify; see the deployment doc.
