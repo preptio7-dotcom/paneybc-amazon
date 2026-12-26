@@ -1,17 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import { Button } from '@/components/ui/button'
 import {
+  ArrowLeft,
   CheckCircle2,
   Clock3,
   Loader2,
   Lock,
   RefreshCw,
-  ShieldCheck,
   Upload,
   Wallet,
 } from 'lucide-react'
@@ -196,12 +197,51 @@ export function StandalonePaywall() {
   )
 }
 
+function PaywallHeader() {
+  return (
+    <header className="sticky top-0 z-10 shrink-0 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5 font-heading text-2xl font-bold tracking-tight text-primary-green transition-opacity hover:opacity-90"
+        >
+          <Image
+            src="/favicon.svg"
+            alt="Preptio logo"
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] object-contain drop-shadow-xs"
+            priority
+          />
+          <span>Preptio</span>
+        </Link>
+
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="shrink-0 border-slate-200 text-slate-700 hover:bg-slate-50"
+        >
+          <Link href="/">
+            <ArrowLeft className="mr-1.5 h-4 w-4" />
+            <span className="hidden sm:inline">Back to main site</span>
+            <span className="sm:hidden">Back</span>
+          </Link>
+        </Button>
+      </div>
+    </header>
+  )
+}
+
 function GateLoading() {
   return (
-    <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-[#F8FAFB]">
-      <div className="flex flex-col items-center gap-3 text-slate-500">
-        <Loader2 className="h-6 w-6 animate-spin text-[#0F7938]" />
-        <p className="text-sm">Checking your access…</p>
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-[#F8FAFB]">
+      <PaywallHeader />
+      <div className="flex flex-1 items-center justify-center px-4 py-10">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0F7938]" />
+          <p className="text-sm">Checking your access…</p>
+        </div>
       </div>
     </div>
   )
@@ -209,14 +249,10 @@ function GateLoading() {
 
 function PendingScreen() {
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#F8FAFB]">
-      <div className="flex min-h-full items-center justify-center px-4 py-10">
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-[#F8FAFB]">
+      <PaywallHeader />
+      <div className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
-          <div className="mb-6 flex items-center gap-2 text-sm font-semibold text-[#0F7938]">
-            <ShieldCheck className="h-5 w-5" />
-            Preptio
-          </div>
-
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-amber-600">
             <Clock3 className="h-7 w-7" />
           </div>
@@ -278,14 +314,10 @@ function PaywallScreen({
   rejectionReason: string | null
 }) {
   return (
-    <div className="fixed inset-0 z-[100] overflow-y-auto bg-[#F8FAFB]">
-      <div className="flex min-h-full items-center justify-center px-4 py-10">
+    <div className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-[#F8FAFB]">
+      <PaywallHeader />
+      <div className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
-          <div className="mb-6 flex items-center gap-2 text-sm font-semibold text-[#0F7938]">
-            <ShieldCheck className="h-5 w-5" />
-            Preptio
-          </div>
-
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0F7938]/10 text-[#0F7938]">
             <Lock className="h-7 w-7" />
           </div>
