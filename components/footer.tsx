@@ -152,7 +152,7 @@ export function Footer() {
           <p>
             Designed & Developed by{' '}
             <Link
-              href="https://forgeweb.com"
+              href="https://forgeweb.dev"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary-green hover:underline font-medium"
