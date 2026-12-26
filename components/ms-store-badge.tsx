@@ -59,14 +59,14 @@ export function MsStoreBadge() {
 
   return (
     <div
-      className="fixed bottom-4 left-4 z-40 max-w-[calc(100vw-2rem)]"
+      className="fixed bottom-3 left-3 z-40 origin-bottom-left scale-[0.85] sm:bottom-4 sm:left-4 sm:scale-90"
       aria-label="Get Preptio for Windows from the Microsoft Store"
     >
       <ms-store-badge
         productid="9NXTLW6G5FVT"
         window-mode="full"
         theme="auto"
-        size="large"
+        size="medium"
         language="en-pk"
         animation="on"
       />
