@@ -16,6 +16,7 @@ const BASE_SCRIPT_SOURCES = [
   'https://models.readyplayer.me',
   'https://www.clarity.ms',
   'https://scripts.clarity.ms',
+  'https://get.microsoft.com',
 ]
 
 const BASE_CONNECT_SOURCES = [
@@ -30,6 +31,7 @@ const BASE_CONNECT_SOURCES = [
   'https://*.clarity.ms',
   'https://c.bing.com',
   'https://*.google.com',
+  'https://get.microsoft.com',
 ]
 
 const BASE_FRAME_SOURCES = [
@@ -59,7 +61,7 @@ function buildContentSecurityPolicy(isDevelopment: boolean) {
   return [
     `default-src 'self'`,
     `script-src ${scriptSources.join(' ')}`,
-    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://get.microsoft.com`,
     `font-src 'self' data: https://fonts.gstatic.com`,
     `img-src ${imgSources.join(' ')}`,
     `connect-src ${connectSources.join(' ')}`,

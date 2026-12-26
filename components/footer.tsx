@@ -150,15 +150,14 @@ export function Footer() {
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-[13px]">
           <p>&copy; {currentYear} <span className="text-primary-green">Preptio</span>. All rights reserved.</p>
           <p>
-            Designed & Developed by{' '}
-            <Link
-              href="https://forgeweb.dev"
+            <a
+              href="https://preptio.com"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary-green hover:underline font-medium"
             >
-              ForgeWeb
-            </Link>
+              Preptio
+            </a>
           </p>
         </div>
       </div>
