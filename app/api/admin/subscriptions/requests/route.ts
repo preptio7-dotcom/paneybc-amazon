@@ -8,6 +8,7 @@ import { createAdminAuditLog } from '@/lib/admin-audit'
 import { sendSubscriptionApprovedEmail, sendSubscriptionRejectedEmail } from '@/lib/email-service'
 import { computePaidUntil } from '@/lib/paywall-dates'
 import { getPrices } from '@/lib/admin-paywall'
+import { invalidatePartnerCache } from '@/lib/partner-program'
 
 export async function GET(request: NextRequest) {
   try {
@@ -149,7 +150,7 @@ export async function POST(request: NextRequest) {
       // Create payment record linked to this subscription request
       const planKey = 'onetime'
       const { onetimePkr } = await getPrices()
-      const amountPkr = onetimePkr
+      const amountPkr = Math.max(0, onetimePkr - (subscriptionRequest.discountAppliedPkr || 0))
       await prisma.payment.create({
         data: {
           userId: subscriptionRequest.userId,
@@ -186,6 +187,41 @@ export async function POST(request: NextRequest) {
           note: `subscription_approved plan=${subscriptionRequest.plan} periodMonths=${periodMonths} ref=${subscriptionRequest.id} paidUntil=${paidUntil?.toISOString() ?? 'unknown'}`,
         },
       })
+
+      // Credit the influencer's fixed cash commission only after manual payment
+      // proof is verified and admin approves lifetime access. Snapshot the rates
+      // that were active at checkout so later rate changes never rewrite history.
+      if (subscriptionRequest.influencerId) {
+        const info = (subscriptionRequest.additionalInfo || {}) as Record<string, any>
+        const plan = (subscriptionRequest.pricingPlanId
+          ? await prisma.pricingPlan.findUnique({ where: { id: subscriptionRequest.pricingPlanId } })
+          : null) ?? (await prisma.pricingPlan.findFirst({ where: { isActive: true } }))
+        const influencer = await prisma.influencerProfile.findUnique({
+          where: { id: subscriptionRequest.influencerId },
+          select: { id: true, status: true },
+        })
+        const commissionPkr = Number.isFinite(Number(info?.commissionEarnedPkr))
+          ? Number(info.commissionEarnedPkr)
+          : plan?.globalCommissionPkr ?? 0
+
+        if (influencer && influencer.status === 'active' && plan) {
+          await prisma.referralTransaction.create({
+            data: {
+              influencerId: influencer.id,
+              studentId: subscriptionRequest.userId,
+              subscriptionRequestId: subscriptionRequest.id,
+              planId: plan.id,
+              discountAppliedPkr: subscriptionRequest.discountAppliedPkr || 0,
+              commissionEarnedPkr: commissionPkr,
+            },
+          })
+          await prisma.influencerProfile.update({
+            where: { id: influencer.id },
+            data: { lastConversionAt: new Date() },
+          })
+          invalidatePartnerCache()
+        }
+      }
 
       // Send approval email notification
       const emailResult = await sendSubscriptionApprovedEmail(

@@ -31,6 +31,16 @@ type SubscriptionFormData = {
   paymentDetails: string
 }
 
+type AppliedReferral = {
+  code: string
+  influencerName: string
+  planId: string
+  planName: string
+  basePricePkr: number
+  discountPkr: number
+  studentPricePkr: number
+}
+
 export default function BuySubscriptionContent({
   initialOnetimePkr = DEFAULT_ONETIME_PRICE_PKR,
 }: {
@@ -46,6 +56,10 @@ export default function BuySubscriptionContent({
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodInfo[]>([])
   const [selectedPaymentDetails, setSelectedPaymentDetails] = useState<PaymentMethodInfo | null>(null)
   const [paymentProofPreview, setPaymentProofPreview] = useState<string | null>(null)
+  const [referralCode, setReferralCode] = useState('')
+  const [appliedReferral, setAppliedReferral] = useState<AppliedReferral | null>(null)
+  const [referralError, setReferralError] = useState('')
+  const [checkingReferral, setCheckingReferral] = useState(false)
   const [formData, setFormData] = useState<SubscriptionFormData>({
     plan: 'lifetime',
     paymentMethodId: '',
@@ -55,11 +69,44 @@ export default function BuySubscriptionContent({
   // Price is server-rendered from admin paywall settings (same source as /pricing)
   const onetimePkr = initialOnetimePkr
 
-  // Update plan from search params when component mounts (legacy links may send one_month)
+  const applyReferralCode = async (rawCode: string) => {
+    const code = rawCode.trim().toUpperCase()
+    if (!code) {
+      setAppliedReferral(null)
+      setReferralError('')
+      return true
+    }
+    setCheckingReferral(true)
+    setReferralError('')
+    try {
+      const response = await fetch(`/api/earn-with-preptio/validate-code?code=${encodeURIComponent(code)}`)
+      const data = await response.json()
+      if (!response.ok || !data.valid) {
+        setAppliedReferral(null)
+        setReferralError(data.error || 'Referral code is invalid or inactive')
+        return false
+      }
+      setAppliedReferral(data as AppliedReferral)
+      return true
+    } catch {
+      setAppliedReferral(null)
+      setReferralError('Could not validate referral code')
+      return false
+    } finally {
+      setCheckingReferral(false)
+    }
+  }
+
+  // Update plan / referral from search params when component mounts
   useEffect(() => {
     const plan = searchParams.get('plan')
     if (plan === 'one_month') {
       setFormData(prev => ({ ...prev, plan }))
+    }
+    const ref = (searchParams.get('ref') || '').trim().toUpperCase()
+    if (ref) {
+      setReferralCode(ref)
+      applyReferralCode(ref)
     }
   }, [searchParams])
 
@@ -173,6 +220,20 @@ export default function BuySubscriptionContent({
       return
     }
 
+    if (referralCode.trim()) {
+      const valid = appliedReferral?.code === referralCode.trim().toUpperCase()
+        ? true
+        : await applyReferralCode(referralCode)
+      if (!valid) {
+        toast({
+          title: 'Invalid referral code',
+          description: referralError || 'This referral code is invalid or inactive',
+          variant: 'destructive',
+        })
+        return
+      }
+    }
+
     try {
       setIsSubmitting(true)
 
@@ -182,6 +243,9 @@ export default function BuySubscriptionContent({
       formDataToSend.append('paymentMethodId', formData.paymentMethodId)
       formDataToSend.append('paymentProofFile', formData.paymentProofFile)
       formDataToSend.append('paymentDetails', formData.paymentDetails)
+      if (appliedReferral) {
+        formDataToSend.append('referralCode', appliedReferral.code)
+      }
 
       const response = await fetch('/api/subscription/request', {
         method: 'POST',
@@ -226,7 +290,10 @@ export default function BuySubscriptionContent({
     return null
   }
 
-  const planPrice = onetimePkr.toLocaleString()
+  const effectivePricePkr = appliedReferral
+    ? Math.min(onetimePkr, appliedReferral.studentPricePkr)
+    : onetimePkr
+  const planPrice = effectivePricePkr.toLocaleString()
   const planDuration = 'One-time payment'
 
   return (
@@ -285,6 +352,11 @@ export default function BuySubscriptionContent({
               <div className="md:text-right">
                 <p className="text-3xl md:text-4xl font-bold text-blue-600">PKR {planPrice}</p>
                 <p className="text-xs text-text-light mt-1">{planDuration}</p>
+                {appliedReferral && (
+                  <p className="text-xs font-semibold text-emerald-700 mt-1">
+                    PKR {appliedReferral.discountPkr} referral discount applied
+                  </p>
+                )}
               </div>
             </div>
           </CardContent>
@@ -332,8 +404,45 @@ export default function BuySubscriptionContent({
                     <div className="font-semibold text-text-dark">Full Access — one-time payment</div>
                     <div className="text-xs text-text-light">Lifetime access to all practice tests</div>
                   </div>
-                  <div className="font-bold text-text-dark">PKR {onetimePkr.toLocaleString()}</div>
+                  <div className="font-bold text-text-dark">PKR {effectivePricePkr.toLocaleString()}</div>
                 </div>
+              </div>
+
+              {/* Optional Referral Code */}
+              <div>
+                <Label htmlFor="referral-code" className="text-sm font-medium text-text-dark mb-2 block">
+                  Referral Code (Optional)
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="referral-code"
+                    type="text"
+                    placeholder="Enter a partner's referral code"
+                    value={referralCode}
+                    onChange={(e) => {
+                      setReferralCode(e.target.value.toUpperCase())
+                      setAppliedReferral(null)
+                      setReferralError('')
+                    }}
+                    className="uppercase"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={checkingReferral || !referralCode.trim()}
+                    onClick={() => applyReferralCode(referralCode)}
+                  >
+                    {checkingReferral ? 'Checking…' : 'Apply'}
+                  </Button>
+                </div>
+                {appliedReferral && (
+                  <p className="text-xs text-emerald-700 font-medium mt-2">
+                    ✓ Code {appliedReferral.code} applied — PKR {appliedReferral.discountPkr} off via {appliedReferral.influencerName}
+                  </p>
+                )}
+                {referralError && (
+                  <p className="text-xs text-red-600 font-medium mt-2">{referralError}</p>
+                )}
               </div>
 
               {/* Payment Method Selection */}

@@ -110,6 +110,7 @@ export function Footer() {
                 <Link href="/blog" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Blog</Link>
               )}
               <Link href="/institutions" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Institutions & Faculty</Link>
+              <Link href="/earn-with-preptio" className="text-slate-400 hover:text-primary-green text-sm transition-colors">Earn with Preptio</Link>
             </div>
           </div>
 

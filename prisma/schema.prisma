@@ -10,6 +10,20 @@ enum UserRole {
   student
   admin
   super_admin
+  influencer
+}
+
+enum InfluencerStatus {
+  pending_verification
+  pending_approval
+  active
+  banned
+}
+
+enum WithdrawalStatus {
+  pending
+  paid
+  rejected
 }
 
 enum StudentRole {
@@ -313,6 +327,8 @@ model User {
   orgMemberships       OrganizationMembership[]
   userAccess UserAccess?
   payments Payment[]
+  influencerProfile InfluencerProfile?
+  referredTransaction ReferralTransaction? @relation("StudentReferralTransaction")
 }
 
 model Subject {
@@ -1360,10 +1376,18 @@ model SubscriptionRequest {
 
   user                 User                        @relation("UserSubscriptions", fields: [userId], references: [id], onDelete: Cascade)
   payments             Payment[]                   @relation("SubscriptionRequestPayments")
+  referralCode         String?                     @map("referral_code")
+  influencerId         String?                     @map("influencer_id")
+  pricingPlanId        String?                     @map("pricing_plan_id")
+  discountAppliedPkr   Int                         @default(0) @map("discount_applied_pkr")
+  influencer           InfluencerProfile?          @relation(fields: [influencerId], references: [id], onDelete: SetNull)
+  pricingPlan          PricingPlan?                @relation(fields: [pricingPlanId], references: [id], onDelete: SetNull)
+  referralTransaction  ReferralTransaction?
 
   @@index([userId, status])
   @@index([status, createdAt])
   @@index([createdAt])
+  @@index([influencerId])
   @@map("subscription_requests")
 }
 
@@ -1518,4 +1542,108 @@ model Settings {
   value String
 
   @@map("settings")
+}
+
+/// Plan-based pricing and global partner rates. No hardcoded amounts in app logic.
+model PricingPlan {
+  id                   String   @id @default(cuid())
+  name                 String   @unique
+  basePricePkr         Int      @map("base_price_pkr")
+  globalDiscountPkr    Int      @map("global_discount_pkr")
+  globalCommissionPkr  Int      @map("global_commission_pkr")
+  isActive             Boolean  @default(true) @map("is_active")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  referralTransactions ReferralTransaction[]
+  subscriptionRequests SubscriptionRequest[]
+
+  @@map("pricing_plans")
+}
+
+model ProgramConfig {
+  id               String   @id @default("default")
+  minWithdrawalPkr Int      @default(50) @map("min_withdrawal_pkr")
+  inactivityDays   Int      @default(90) @map("inactivity_days")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("program_config")
+}
+
+model InfluencerProfile {
+  id                  String           @id @default(cuid())
+  userId              String           @unique @map("user_id")
+  whatsappNumber      String           @map("whatsapp_number")
+  socialPlatforms     Json             @map("social_platforms")
+  socialHandles       Json?            @map("social_handles")
+  verificationToken   String?          @map("verification_token")
+  verificationExpires DateTime?        @map("verification_expires")
+  emailVerifiedAt     DateTime?        @map("email_verified_at")
+  agreementAcceptedAt DateTime         @map("agreement_accepted_at")
+  status              InfluencerStatus @default(pending_verification)
+  referralCode        String?          @unique @map("referral_code")
+  paymentMethod       String           @map("payment_method")
+  accountTitle        String           @map("account_title")
+  accountNumberOrId   String           @map("account_number_or_id")
+  forfeitedBalancePkr Int              @default(0) @map("forfeited_balance_pkr")
+  lastConversionAt    DateTime?        @map("last_conversion_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referralTransactions ReferralTransaction[]
+  subscriptionRequests SubscriptionRequest[]
+  withdrawalRequests   WithdrawalRequest[]
+
+  @@index([status, createdAt])
+  @@map("influencer_profiles")
+}
+
+/// Immutable snapshot of one verified referral conversion. Commission is credited
+/// only when an admin approves the referred student's manual payment proof.
+model ReferralTransaction {
+  id                    String   @id @default(cuid())
+  influencerId          String   @map("influencer_id")
+  studentId             String   @unique @map("student_id")
+  subscriptionRequestId String?  @unique @map("subscription_request_id")
+  planId                String   @map("plan_id")
+  discountAppliedPkr    Int      @map("discount_applied_pkr")
+  commissionEarnedPkr   Int      @map("commission_earned_pkr")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  influencer          InfluencerProfile  @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+  student             User               @relation("StudentReferralTransaction", fields: [studentId], references: [id], onDelete: Cascade)
+  plan                PricingPlan        @relation(fields: [planId], references: [id])
+  subscriptionRequest SubscriptionRequest? @relation(fields: [subscriptionRequestId], references: [id], onDelete: SetNull)
+
+  @@index([influencerId, createdAt])
+  @@map("referral_transactions")
+}
+
+model WithdrawalRequest {
+  id                    String           @id @default(cuid())
+  influencerId          String           @map("influencer_id")
+  amountPkr             Int              @map("amount_pkr")
+  paymentMethodSnapshot String           @map("payment_method_snapshot")
+  accountSnapshot       String           @map("account_snapshot")
+  status                WithdrawalStatus @default(pending)
+  rejectionReason       String?          @map("rejection_reason")
+  processedAt           DateTime?        @map("processed_at")
+  createdAt             DateTime         @default(now()) @map("created_at")
+
+  influencer InfluencerProfile @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+
+  @@index([influencerId, status])
+  @@index([status, createdAt])
+  @@map("withdrawal_requests")
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("partner_announcements")
 }

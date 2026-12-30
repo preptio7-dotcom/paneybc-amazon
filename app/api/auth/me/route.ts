@@ -33,6 +33,9 @@ export async function GET(request: NextRequest) {
     const resolvedAvatar = await resolveAvatarForUser(user)
 
     const orgMembership = await getOrgAdminMembership(user.id)
+    const influencerProfile = user.role === 'influencer'
+      ? await prisma.influencerProfile.findUnique({ where: { userId: user.id }, select: { status: true } })
+      : null
 
     return NextResponse.json(
       {
@@ -45,6 +48,7 @@ export async function GET(request: NextRequest) {
           avatar: resolvedAvatar.avatar,
           role: user.role,
           studentRole: user.studentRole,
+          influencerStatus: influencerProfile?.status ?? null,
           popupDismissed: user.popupDismissed,
           org: toPublicOrgSummary(orgMembership),
         },

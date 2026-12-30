@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
         popupDismissed: true,
         password: true,
         isBanned: true,
+        influencerProfile: { select: { status: true } },
       },
     })
 
@@ -259,6 +260,7 @@ export async function POST(request: NextRequest) {
           avatar: resolvedAvatar.avatar,
           role: user.role,
           studentRole: user.studentRole,
+          influencerStatus: user.influencerProfile?.status ?? null,
           popupDismissed: user.popupDismissed,
           org: toPublicOrgSummary(orgMembership),
         },

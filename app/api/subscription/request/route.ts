@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { uploadBufferToR2 } from '@/lib/r2-storage'
 import { getPrices } from '@/lib/admin-paywall'
+import { findActiveInfluencerByCode, getActivePricingPlan } from '@/lib/partner-program'
 import { sendNewSubscriptionRequestEmail } from '@/lib/email-service'
 import crypto from 'crypto'
 
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
     const paymentMethodId = formData.get('paymentMethodId') as string
     const paymentProofFile = formData.get('paymentProofFile') as File
     const paymentDetails = formData.get('paymentDetails') as string
+    const referralCode = String(formData.get('referralCode') || '').trim().toUpperCase()
 
     // Validation
     if (!plan || !['one_month', 'lifetime'].includes(plan)) {
@@ -65,6 +67,22 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Validate referral code and lock in plan-based discount/rates for this checkout.
+    let referral: Awaited<ReturnType<typeof findActiveInfluencerByCode>> = null
+    let activePlan: Awaited<ReturnType<typeof getActivePricingPlan>> = null
+    if (referralCode) {
+      ;[referral, activePlan] = await Promise.all([
+        findActiveInfluencerByCode(referralCode),
+        getActivePricingPlan(),
+      ])
+      if (!referral || !activePlan) {
+        return NextResponse.json(
+          { error: 'This referral code is invalid or inactive' },
+          { status: 400 }
+        )
+      }
+    }
+
     // Read file as buffer
     const bytes = await paymentProofFile.arrayBuffer()
     const buffer = Buffer.from(bytes)
@@ -90,6 +108,20 @@ export async function POST(request: NextRequest) {
         paymentProofUrl,
         paymentMethod: paymentMethod.displayName,
         status: 'pending',
+        referralCode: referral?.referralCode ?? null,
+        influencerId: referral?.id ?? null,
+        pricingPlanId: activePlan?.id ?? null,
+        discountAppliedPkr: activePlan?.globalDiscountPkr ?? 0,
+        additionalInfo: activePlan
+          ? {
+              planName: activePlan.name,
+              basePricePkr: activePlan.basePricePkr,
+              discountAppliedPkr: activePlan.globalDiscountPkr,
+              expectedAmountPkr: activePlan.studentPricePkr,
+              commissionEarnedPkr: activePlan.globalCommissionPkr,
+              referralCode: referral?.referralCode,
+            }
+          : null,
       },
       include: { user: { select: { name: true, email: true } } },
     })
@@ -98,6 +130,7 @@ export async function POST(request: NextRequest) {
     // email never fails the student's request.
     try {
       const { onetimePkr } = await getPrices()
+      const expectedAmountPkr = activePlan ? activePlan.studentPricePkr : onetimePkr
       const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
       const paymentAccount =
         [paymentMethod.accountTitle, paymentMethod.accountNumberOrId].filter(Boolean).join(' · ') ||
@@ -112,10 +145,12 @@ export async function POST(request: NextRequest) {
       await sendNewSubscriptionRequestEmail({
         userName: subscriptionRequest.user?.name || 'Student',
         userEmail: subscriptionRequest.user?.email || '',
-        amountPkr: onetimePkr,
+        amountPkr: expectedAmountPkr,
         paymentMethod: paymentMethod.displayName,
         paymentAccount,
-        paymentDetails: paymentDetails || undefined,
+        paymentDetails: [paymentDetails, referral ? `Referral code: ${referral.referralCode}` : '']
+          .filter(Boolean)
+          .join(' · ') || undefined,
         requestId: subscriptionRequest.id,
         adminUrl: `${baseUrl}/admin/subscriptions`,
         recipients: adminUsers.map((admin) => admin.email),

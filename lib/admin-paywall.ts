@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { computePaidUntil } from '@/lib/paywall-dates'
 import { invalidateCache } from '@/lib/cache'
+import { invalidatePartnerCache } from '@/lib/partner-program'
 import { DEFAULT_ONETIME_PRICE_PKR } from '@/lib/copy'
 
 export class PaywallAdminError extends Error {
@@ -172,18 +173,44 @@ export async function updatePrices(opts: { onetimePkr: number; actorId: string }
         update: { value },
       })
     }
+    const activePlan = await tx.pricingPlan.findFirst({ where: { isActive: true }, orderBy: { createdAt: 'asc' } })
+    const previousBase = activePlan?.basePricePkr ?? null
+    if (activePlan) {
+      if (value !== String(activePlan.basePricePkr)) {
+        await tx.pricingPlan.update({
+          where: { id: activePlan.id },
+          data: { basePricePkr: Math.round(onetime) },
+        })
+        await tx.announcement.create({
+          data: {
+            title: 'Student plan price updated',
+            message: `Base student price for ${activePlan.name} is now PKR ${Math.round(onetime)}. Existing verified referral conversions keep their original commission; new signups use the updated rates.`,
+            isActive: true,
+          },
+        })
+      }
+      // Keep the global discount valid when the base price drops.
+      if (activePlan.globalDiscountPkr >= Math.round(onetime)) {
+        await tx.pricingPlan.update({
+          where: { id: activePlan.id },
+          data: { globalDiscountPkr: Math.max(0, Math.round(onetime) - 1) },
+        })
+      }
+    }
+
     await tx.accessAudit.create({
       data: {
         userId: 'system',
         action: 'update_prices',
         actorId: opts.actorId,
-        note: `onetime=${Math.round(onetime)}`,
+        note: `onetime=${Math.round(onetime)}${previousBase !== null ? ` previous=${previousBase}` : ''}`,
       },
     })
   })
 
-  // Drop the public pricing cache so /pricing reflects the new values immediately.
+  // Drop the public pricing and partner caches so pages reflect the new values immediately.
   invalidateCache('public:pricing')
+  invalidatePartnerCache()
 }
 
 export async function getPrices() {

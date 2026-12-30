@@ -30,6 +30,7 @@ import {
   Upload,
   User as UserIcon,
   Users,
+  Wallet,
   X,
 } from 'lucide-react'
 import { Button } from './ui/button'
@@ -39,6 +40,8 @@ type AdminBadgeState = {
   activeThreatIpCount: number
   pendingFeedbackCount: number
   newUsersTodayCount: number
+  pendingInfluencerCount: number
+  pendingPayoutCount: number
   notificationCount: number
 }
 
@@ -95,6 +98,13 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'Monetization',
     items: [
       { label: 'Ads', href: '/admin/ads', icon: BarChart2 },
+      { label: 'Influencers', href: '/admin/influencers', icon: Users, badgeKey: 'pendingInfluencerCount' },
+      {
+        label: 'Referrals & Payouts',
+        href: '/admin/referrals-payouts',
+        icon: Wallet,
+        badgeKey: 'pendingPayoutCount',
+      },
     ],
   },
   {
@@ -137,6 +147,8 @@ const ADMIN_TITLE_OVERRIDES: Array<{ match: RegExp; title: string }> = [
   { match: /^\/admin\/paywall$/, title: 'Paywall Access & Prices' },
   { match: /^\/admin\/payment-methods$/, title: 'Payment Methods' },
   { match: /^\/admin\/organizations$/, title: 'Organizations' },
+  { match: /^\/admin\/influencers$/, title: 'Earn with Preptio Influencers' },
+  { match: /^\/admin\/referrals-payouts$/, title: 'Referrals & Payouts' },
   { match: /^\/admin\/email-campaigns$/, title: 'Email Campaigns' },
 ]
 
@@ -149,6 +161,9 @@ function getBadgeColor(item: NavItem) {
   if (item.badgeKey === 'activeThreatIpCount') return 'bg-red-600 text-white'
   if (item.badgeKey === 'pendingFeedbackCount') return 'bg-amber-500 text-white'
   if (item.badgeKey === 'newUsersTodayCount') return 'bg-blue-500 text-white'
+  if (item.badgeKey === 'pendingInfluencerCount' || item.badgeKey === 'pendingPayoutCount') {
+    return 'bg-emerald-600 text-white'
+  }
   return 'bg-slate-600 text-white'
 }
 
@@ -215,6 +230,8 @@ export function AdminHeader() {
     activeThreatIpCount: 0,
     pendingFeedbackCount: 0,
     newUsersTodayCount: 0,
+    pendingInfluencerCount: 0,
+    pendingPayoutCount: 0,
     notificationCount: 0,
   })
 
@@ -239,6 +256,8 @@ export function AdminHeader() {
           activeThreatIpCount: Number(data?.activeThreatIpCount || 0),
           pendingFeedbackCount: Number(data?.pendingFeedbackCount || 0),
           newUsersTodayCount: Number(data?.newUsersTodayCount || 0),
+          pendingInfluencerCount: Number(data?.pendingInfluencerCount || 0),
+          pendingPayoutCount: Number(data?.pendingPayoutCount || 0),
           notificationCount: Number(data?.notificationCount || 0),
         })
       } catch {

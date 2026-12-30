@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
       const startOfToday = new Date()
       startOfToday.setHours(0, 0, 0, 0)
 
-      const [activeThreatIpCount, pendingFeedbackCount, newUsersTodayCount] = await Promise.all([
+      const [activeThreatIpCount, pendingFeedbackCount, newUsersTodayCount, pendingInfluencerCount, pendingPayoutCount] = await Promise.all([
         prisma.ipActivityLog.count({
           where: {
             status: 'active_threat',
@@ -33,13 +33,26 @@ export async function GET(request: NextRequest) {
             },
           },
         }),
+        prisma.influencerProfile.count({
+          where: { status: { in: ['pending_verification', 'pending_approval'] } },
+        }),
+        prisma.withdrawalRequest.count({
+          where: { status: 'pending' },
+        }),
       ])
 
       return {
         activeThreatIpCount,
         pendingFeedbackCount,
         newUsersTodayCount,
-        notificationCount: activeThreatIpCount + pendingFeedbackCount + newUsersTodayCount,
+        pendingInfluencerCount,
+        pendingPayoutCount,
+        notificationCount:
+          activeThreatIpCount +
+          pendingFeedbackCount +
+          newUsersTodayCount +
+          pendingInfluencerCount +
+          pendingPayoutCount,
       }
     })
 

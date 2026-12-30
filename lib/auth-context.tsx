@@ -8,8 +8,9 @@ interface User {
   name: string
   avatar?: string
   avatarId?: string
-  role: 'student' | 'admin' | 'super_admin'
+  role: 'student' | 'admin' | 'super_admin' | 'influencer'
   studentRole?: 'user' | 'paid' | 'unpaid'
+  influencerStatus?: 'pending_verification' | 'pending_approval' | 'active' | 'banned' | null
   popupDismissed?: boolean
   org?: {
     id: string

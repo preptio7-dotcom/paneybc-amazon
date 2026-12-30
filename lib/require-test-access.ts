@@ -11,12 +11,21 @@ export type TestAccessResult =
 export async function requireTestAccess(userId: string): Promise<TestAccessResult> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true },
+    select: { id: true, role: true },
   })
   if (!user) {
     return {
       ok: false,
       response: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+    }
+  }
+  if (user.role === 'influencer') {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: 'Influencer accounts cannot access the student portal' },
+        { status: 403 }
+      ),
     }
   }
 

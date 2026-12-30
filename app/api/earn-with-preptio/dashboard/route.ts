@@ -1,0 +1,80 @@
+export const runtime = 'nodejs'
+
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import { getActivePartnerSession } from '@/lib/partner-auth'
+import {
+  getActiveAnnouncements,
+  getInfluencerFinancials,
+  getProgramConfig,
+} from '@/lib/partner-program'
+
+export async function GET(request: NextRequest) {
+  const session = await getActivePartnerSession(request)
+  if (!session) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const [profile, financials, announcements, config, referrals, withdrawals] = await Promise.all([
+    prisma.influencerProfile.findUnique({
+      where: { id: session.profileId },
+      select: {
+        referralCode: true,
+        whatsappNumber: true,
+        socialPlatforms: true,
+        socialHandles: true,
+        paymentMethod: true,
+        accountTitle: true,
+        accountNumberOrId: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+    getInfluencerFinancials(session.profileId),
+    getActiveAnnouncements(),
+    getProgramConfig(),
+    prisma.referralTransaction.findMany({
+      where: { influencerId: session.profileId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        commissionEarnedPkr: true,
+        discountAppliedPkr: true,
+        createdAt: true,
+        student: { select: { name: true, createdAt: true } },
+        plan: { select: { name: true } },
+      },
+    }),
+    prisma.withdrawalRequest.findMany({
+      where: { influencerId: session.profileId },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        amountPkr: true,
+        paymentMethodSnapshot: true,
+        accountSnapshot: true,
+        status: true,
+        rejectionReason: true,
+        createdAt: true,
+        processedAt: true,
+      },
+    }),
+  ])
+
+  return NextResponse.json({
+    profile,
+    financials,
+    announcements,
+    config,
+    referrals: referrals.map((r) => ({
+      id: r.id,
+      studentName: r.student.name,
+      studentJoinedAt: r.student.createdAt,
+      convertedAt: r.createdAt,
+      planName: r.plan.name,
+      discountAppliedPkr: r.discountAppliedPkr,
+      commissionEarnedPkr: r.commissionEarnedPkr,
+    })),
+    withdrawals,
+  })
+}

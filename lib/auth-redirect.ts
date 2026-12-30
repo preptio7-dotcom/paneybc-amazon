@@ -18,10 +18,18 @@ export function safeReturnTo(value: string | null | undefined): string | null {
   }
 }
 
-export function authDestination(search: string, role?: string, orgRole?: string | null) {
+export function authDestination(
+  search: string,
+  role?: string,
+  orgRole?: string | null,
+  influencerStatus?: string | null
+) {
   const returnTo = safeReturnTo(new URLSearchParams(search).get('returnTo'))
   if (returnTo) return returnTo
 
+  if (role === 'influencer') {
+    return influencerStatus === 'active' ? '/earn-with-preptio/dashboard' : '/earn-with-preptio/pending'
+  }
   if (role === 'admin' || role === 'super_admin') return '/admin'
   if (orgRole === 'admin' || orgRole === 'owner') return '/org'
   return '/dashboard'
