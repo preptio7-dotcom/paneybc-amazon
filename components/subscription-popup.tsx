@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Check, Zap, X } from 'lucide-react'
 import Link from 'next/link'
 import { useSubscriptionStatus } from '@/hooks/use-subscription-status'
+import { DEFAULT_ONETIME_PRICE_PKR } from '@/lib/copy'
 
 export function SubscriptionPopup() {
   const pathname = usePathname()
@@ -18,7 +19,7 @@ export function SubscriptionPopup() {
   const { isSubscribed } = useSubscriptionStatus()
   const [isOpen, setIsOpen] = useState(false)
   const [hasChecked24h, setHasChecked24h] = useState(false)
-  const [prices, setPrices] = useState({ onetimePkr: 300 })
+  const [prices, setPrices] = useState({ onetimePkr: DEFAULT_ONETIME_PRICE_PKR })
 
   // Price comes from the admin paywall settings (same source as /pricing)
   useEffect(() => {
@@ -28,7 +29,7 @@ export function SubscriptionPopup() {
       .then((data) => {
         if (!cancelled) {
           setPrices({
-            onetimePkr: Number(data.onetimePkr) || Number(data.yearlyPkr) || 300,
+            onetimePkr: Number(data.onetimePkr) || Number(data.yearlyPkr) || DEFAULT_ONETIME_PRICE_PKR,
           })
         }
       })

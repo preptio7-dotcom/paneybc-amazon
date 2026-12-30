@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma'
 import { computePaidUntil } from '@/lib/paywall-dates'
 import { invalidateCache } from '@/lib/cache'
+import { DEFAULT_ONETIME_PRICE_PKR } from '@/lib/copy'
 
 export class PaywallAdminError extends Error {
   status: number
@@ -31,7 +32,7 @@ async function getSettingsPrices(): Promise<{ onetimePkr: number }> {
     parse(map.get(ONETIME_SETTING_KEY)) ??
     parse(map.get('yearly_price_pkr')) ??
     parse(map.get('monthly_price_pkr')) ??
-    300
+    DEFAULT_ONETIME_PRICE_PKR
   return { onetimePkr }
 }
 

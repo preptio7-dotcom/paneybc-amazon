@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminHeader } from '@/components/admin-header'
+import { DEFAULT_ONETIME_PRICE_PKR } from '@/lib/copy'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -48,7 +49,7 @@ export default function AdminSubscriptionsPage() {
   const [showRejectDialog, setShowRejectDialog] = useState(false)
   const [rejectionReason, setRejectionReason] = useState('')
   const [processingId, setProcessingId] = useState<string | null>(null)
-  const [onetimePkr, setOnetimePkr] = useState(300)
+  const [onetimePkr, setOnetimePkr] = useState(DEFAULT_ONETIME_PRICE_PKR)
 
   useEffect(() => {
     let cancelled = false
@@ -56,7 +57,7 @@ export default function AdminSubscriptionsPage() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data) {
-          setOnetimePkr(Number(data.onetimePkr) || 300)
+          setOnetimePkr(Number(data.onetimePkr) || DEFAULT_ONETIME_PRICE_PKR)
         }
       })
       .catch(() => {})

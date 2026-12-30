@@ -12,6 +12,9 @@ export const PAYWALL_COPY = {
   progressKept: 'Your progress is kept.',
 }
 
+// Canonical legal price: PKR 500 one-time Lifetime Access.
+export const DEFAULT_ONETIME_PRICE_PKR = 500
+
 export const PRICING_COPY = {
   pageTitle: 'Preptio Pricing',
   pageSubtitle: 'One plan. One payment. Full access to every practice test.',

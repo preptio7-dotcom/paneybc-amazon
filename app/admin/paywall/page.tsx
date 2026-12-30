@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AdminHeader } from '@/components/admin-header'
+import { DEFAULT_ONETIME_PRICE_PKR } from '@/lib/copy'
 
 type QueueItem = {
   userId: string
@@ -40,7 +41,7 @@ export default function AdminPaywallPage() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState({ text: '', kind: 'info' as 'info' | 'error' | 'success' })
-  const [prices, setPrices] = useState<Prices>({ onetimePkr: 300 })
+  const [prices, setPrices] = useState<Prices>({ onetimePkr: DEFAULT_ONETIME_PRICE_PKR })
   const [priceEditorOpen, setPriceEditorOpen] = useState(false)
   const [priceInput, setPriceInput] = useState('')
   const [savingPrices, setSavingPrices] = useState(false)
@@ -91,7 +92,7 @@ export default function AdminPaywallPage() {
       const res = await fetch('/api/admin/paywall/prices', { credentials: 'include', cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
-        setPrices({ onetimePkr: Number(data.onetimePkr) || 300 })
+        setPrices({ onetimePkr: Number(data.onetimePkr) || DEFAULT_ONETIME_PRICE_PKR })
       }
     } catch {}
   }, [])
