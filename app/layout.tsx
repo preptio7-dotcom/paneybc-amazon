@@ -30,16 +30,27 @@ const poppins = Poppins({
   display: 'swap',
 })
 
-const defaultTitle = 'Preptio - CA Foundation Exam Prep for ICAP Students Pakistan'
+const defaultTitle = 'Preptio - Paid CA Foundation Exam Prep | PKR 500 One-Time Lifetime Access'
 const defaultDescription =
-  "Pakistan's CA Foundation exam prep platform. 4,000+ ICAP-aligned MCQs, mock tests, analytics with one-time access. Start at preptio.com"
+  "Pakistan's paid CA Foundation exam prep platform for ICAP students. 4,000+ ICAP-aligned MCQs, mock tests, and analytics with a single PKR 500 one-time Lifetime Access fee. No monthly plans."
 const enableVercelTelemetry = Boolean(process.env.VERCEL || process.env.NEXT_PUBLIC_VERCEL_ENV)
 
 export const metadata: Metadata = {
   metadataBase: new URL(PREPTIO_SITE_URL),
   title: defaultTitle,
   description: defaultDescription,
-  keywords: ['CA', 'CA', 'Practice Platform', 'MCQs', 'Chartered Accountant', 'Exams', 'Pakistan'],
+  keywords: [
+    'CA',
+    'CA Foundation',
+    'Practice Platform',
+    'MCQs',
+    'Chartered Accountant',
+    'Exams',
+    'Pakistan',
+    'paid CA prep',
+    'one-time lifetime access',
+    'PKR 500',
+  ],
   authors: [{ name: 'Preptio Team' }],
   creator: 'Preptio',
   publisher: 'Preptio',

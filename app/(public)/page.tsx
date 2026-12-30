@@ -38,12 +38,15 @@ export async function generateMetadata() {
   // e.g. 4,600 becomes "4,500+"
   const rounded = Math.floor(questionCount / 500) * 500
 
+  const homeTitle = 'Preptio — Paid CA Foundation Exam Prep | PKR 500 One-Time Lifetime Access'
+  const homeDescription = `Paid CA Foundation exam prep for ICAP students: ${rounded}+ ICAP-aligned MCQs, timed mock exams, and readiness tracking for a single PKR 500 one-time Lifetime Access fee. No monthly plans.`
+
   return {
-    title: 'Preptio — CA Foundation Exam Prep for ICAP Students',
-    description: `Practice with ${rounded}+ ICAP-aligned MCQs, timed mock exams, and readiness tracking on Pakistan's CA Foundation prep platform at preptio.com.`,
+    title: homeTitle,
+    description: homeDescription,
     openGraph: {
-      title: 'Preptio — CA Foundation Exam Prep for ICAP Students',
-      description: `Practice with ${rounded}+ ICAP-aligned MCQs, attempt timed mock exams, and track your exam readiness score. Pakistan's CA Foundation prep platform.`,
+      title: homeTitle,
+      description: `Paid CA Foundation prep for ICAP students: ${rounded}+ ICAP-aligned MCQs, timed mock exams, and readiness tracking with PKR 500 one-time Lifetime Access.`,
       url: 'https://www.preptio.com',
       siteName: 'Preptio',
       images: [
@@ -51,7 +54,7 @@ export async function generateMetadata() {
           url: 'https://www.preptio.com/og-image.png',
           width: 1200,
           height: 630,
-          alt: 'Preptio — CA Foundation Exam Prep',
+          alt: 'Preptio — Paid CA Foundation Exam Prep | PKR 500 One-Time Lifetime Access',
         },
       ],
       type: 'website',
@@ -59,8 +62,8 @@ export async function generateMetadata() {
     twitter: {
       card: 'summary_large_image',
       site: '@PreptioOfficial',
-      title: 'Preptio — CA Foundation Exam Prep for ICAP Students',
-      description: `Practice with ${rounded}+ ICAP-aligned MCQs, attempt timed mock exams, and track your exam readiness score. Start preparing today.`,
+      title: homeTitle,
+      description: `Paid CA Foundation prep for ICAP students: ${rounded}+ ICAP-aligned MCQs and timed mock exams with PKR 500 one-time Lifetime Access.`,
       images: ['https://www.preptio.com/og-image.png'],
     },
     alternates: {
@@ -85,7 +88,7 @@ export default async function Home() {
         '@id': 'https://www.preptio.com/#website',
         url: 'https://www.preptio.com',
         name: 'Preptio',
-        description: "Pakistan's CA Foundation exam preparation platform for ICAP students",
+        description: "Pakistan's paid CA Foundation exam preparation platform for ICAP students with PKR 500 one-time Lifetime Access",
         publisher: {
           '@id': 'https://www.preptio.com/#organization',
         },
@@ -101,7 +104,7 @@ export default async function Home() {
         name: 'Preptio',
         url: 'https://www.preptio.com',
         logo: 'https://www.preptio.com/logo.png',
-        description: "Pakistan's CA Foundation exam preparation platform built for ICAP students",
+        description: "Pakistan's paid CA Foundation exam preparation platform built for ICAP students with PKR 500 one-time Lifetime Access",
         foundingDate: '2025',
         foundingLocation: 'Pakistan',
         contactPoint: {
@@ -121,7 +124,7 @@ export default async function Home() {
         '@type': 'EducationalOrganization',
         name: 'Preptio',
         url: 'https://www.preptio.com',
-        description: 'CA Foundation MCQ practice platform for ICAP students in Pakistan',
+        description: 'Paid CA Foundation MCQ practice platform for ICAP students in Pakistan with PKR 500 one-time Lifetime Access',
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'CA Foundation Exam Preparation',
@@ -140,6 +143,14 @@ export default async function Home() {
                 about: 'ICAP CA Foundation Exam',
                 inLanguage: 'English',
                 isAccessibleForFree: false,
+                offers: {
+                  '@type': 'Offer',
+                  price: '500',
+                  priceCurrency: 'PKR',
+                  availability: 'https://schema.org/InStock',
+                  url: 'https://www.preptio.com/pricing',
+                  description: 'One-time Lifetime Access fee (no recurring charges)',
+                },
                 hasCourseInstance: [
                   {
                     '@type': 'CourseInstance',
@@ -158,7 +169,6 @@ export default async function Home() {
                   },
                 ],
               },
-              availability: 'InStock',
             },
           ],
         },
@@ -179,7 +189,7 @@ export default async function Home() {
             name: 'How much does Preptio cost?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Preptio uses a one-time payment for lifetime full access. There are no recurring charges. All features including mock tests and analytics are included.',
+              text: 'Preptio is a paid platform: PKR 500 one-time payment for Lifetime Full Access. There are no monthly or yearly plans and no recurring charges. All features including mock tests and analytics are included.',
             },
           },
           {

@@ -4,7 +4,7 @@ import { buildPublicMetadata } from '@/lib/seo'
 export const metadata: Metadata = buildPublicMetadata({
     title: 'About Preptio | CA Exam Prep Platform Pakistan',
     description:
-        'Learn about Preptio - built for ICAP CA Foundation students in Pakistan. MCQ practice, mock exams and performance analytics.',
+        'Learn about Preptio - the paid CA Foundation exam prep platform for ICAP students in Pakistan. MCQ practice, mock exams and analytics with PKR 500 one-time Lifetime Access.',
     path: '/about',
 })
 

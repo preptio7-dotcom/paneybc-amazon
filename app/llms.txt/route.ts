@@ -27,6 +27,13 @@ export async function GET() {
 
 Preptio provides comprehensive ICAP-aligned multiple choice questions, chapter-wise mock tests, and full-book simulation tests for CA Foundation (PRC), CAF, CFAP, and MSA students.
 
+## Pricing & Access (Paid Platform)
+
+- Preptio is a paid exam preparation platform, not a free full-access service.
+- Full access is a one-time PKR 500 Lifetime Access fee. There are no monthly or yearly plans and no recurring charges.
+- A limited free demo is available at ${BASE_URL}/demo; full practice tests and mocks require the one-time payment.
+- Pricing details: ${BASE_URL}/pricing.
+
 ## Public Resources & Pages
 
 - [Homepage](${BASE_URL}): Official Preptio homepage with interactive exam tools and platform overview.
