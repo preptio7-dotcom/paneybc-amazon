@@ -14,6 +14,7 @@ vi.mock('@/lib/prisma', () => ({
     },
     user: {
       findUnique: vi.fn(),
+      groupBy: vi.fn().mockResolvedValue([]),
     },
   },
 }))
@@ -31,7 +32,7 @@ describe('GET /api/public/settings', () => {
       welcomeMessageTemplate: 'Welcome',
       adContent: {},
       testSettings: {
-        betaFeatures: { faq: 'beta_ambassador' },
+        betaFeatures: { faq: 'beta' },
         faq: {
           items: [{ question: 'Q1', answer: 'A1' }],
         },
@@ -39,7 +40,7 @@ describe('GET /api/public/settings', () => {
     } as any)
   })
 
-  it('hides beta FAQ items for non-ambassador users', async () => {
+  it('hides beta FAQ items for student users', async () => {
     vi.mocked(getCurrentUser).mockReturnValue(null)
 
     const request = new NextRequest('http://localhost/api/public/settings')
@@ -51,17 +52,14 @@ describe('GET /api/public/settings', () => {
     expect(response.headers.get('Cache-Control')).toContain('public')
   })
 
-  it('shows beta FAQ items for ambassadors', async () => {
+  it('shows beta FAQ items for admins', async () => {
     vi.mocked(getCurrentUser).mockReturnValue({
       userId: 'u1',
-      email: 'amb@test.com',
-      role: 'student',
+      email: 'admin@test.com',
+      role: 'admin',
       iat: 0,
       exp: 0,
     })
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({
-      studentRole: 'ambassador',
-    } as any)
 
     const request = new NextRequest('http://localhost/api/public/settings')
     const response = await GET(request)
@@ -69,7 +67,7 @@ describe('GET /api/public/settings', () => {
 
     expect(response.status).toBe(200)
     expect(body.testSettings.faq.items).toHaveLength(1)
-    expect(body.testSettings.faq.visibility).toBe('beta_ambassador')
+    expect(body.testSettings.faq.visibility).toBe('beta')
     expect(response.headers.get('Cache-Control')).toContain('private')
   })
 })

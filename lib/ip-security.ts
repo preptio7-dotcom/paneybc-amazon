@@ -86,7 +86,6 @@ export async function ensureSecurityTables() {
           'student_forgot_password_request',
           'student_reset_password_request',
           'feedback_spam_attempt',
-          'ambassador_spam_attempt',
           'contact_spam_attempt'
         );
       EXCEPTION

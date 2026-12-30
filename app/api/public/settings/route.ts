@@ -136,20 +136,10 @@ export async function GET(request: NextRequest) {
     let faqItems = faqSettings.items
     let faqFeaturedIds = faqSettings.featuredIds
 
-    if (!canAccessBetaFeature(betaFeatures.faq, null)) {
+    const isAdmin = currentUser?.role === 'admin' || currentUser?.role === 'super_admin'
+    if (!isAdmin && !canAccessBetaFeature(betaFeatures.faq)) {
       faqItems = []
       faqFeaturedIds = []
-      if (currentUser) {
-        // User-specific check — not cached (different per user role)
-        const user = await prisma.user.findUnique({
-          where: { id: currentUser.userId },
-          select: { studentRole: true },
-        })
-        if (canAccessBetaFeature(betaFeatures.faq, user?.studentRole)) {
-          faqItems = faqSettings.items
-          faqFeaturedIds = faqSettings.featuredIds
-        }
-      }
     }
 
     const visibleIds = new Set(faqItems.map((item) => item.id))

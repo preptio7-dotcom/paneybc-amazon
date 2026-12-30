@@ -1,5 +1,4 @@
 'use client'
-import { AmbassadorDashboardSection } from '@/components/ambassador-dashboard-section'
 
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -316,12 +315,12 @@ export default function DashboardPage() {
         const betaSettings = extractBetaFeatureSettings(data?.testSettings || {})
         const isPrivileged = user?.role === 'admin' || user?.role === 'super_admin'
         const canAccessPerformance =
-          isPrivileged || canAccessBetaFeature(betaSettings.performanceAnalytics, user?.studentRole)
+          isPrivileged || canAccessBetaFeature(betaSettings.performanceAnalytics)
         const canAccessRecommendations =
-          isPrivileged || canAccessBetaFeature(betaSettings.aiRecommendations, user?.studentRole)
+          isPrivileged || canAccessBetaFeature(betaSettings.aiRecommendations)
         setShowPerformanceAnalytics(canAccessPerformance)
         setShowRecommendations(canAccessRecommendations)
-        if (user?.studentRole === 'ambassador') {
+        if (isPrivileged) {
           const links = betaFeatureDefinitions
             .filter((feature) => betaSettings[feature.key] !== 'public')
             .map((feature) => ({ label: feature.label, href: feature.href }))
@@ -1060,7 +1059,6 @@ export default function DashboardPage() {
             </aside>
 
             <section className="space-y-6 order-1 xl:order-2">
-              <AmbassadorDashboardSection />
               <Card className="border-0 overflow-hidden rounded-3xl bg-[linear-gradient(135deg,#0f172a,#0d2137)] text-white shadow-xl">
                 <CardContent className="p-6 md:p-8 relative">
                   <div className="pointer-events-none absolute inset-0">

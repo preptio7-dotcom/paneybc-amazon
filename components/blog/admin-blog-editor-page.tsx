@@ -1508,7 +1508,7 @@ export function AdminBlogEditorPage({ mode, postId }: { mode: 'new' | 'edit'; po
                         <SelectValue placeholder="Audience" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="beta">Beta Only (Ambassadors + Admin)</SelectItem>
+                        <SelectItem value="beta">Beta Only (Admin)</SelectItem>
                         <SelectItem value="public">Public (All Users)</SelectItem>
                       </SelectContent>
                     </Select>

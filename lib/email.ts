@@ -424,31 +424,8 @@ export async function sendFinancialStatementReportAdminEmail(
   return transporter.sendMail(mailOptions)
 }
 
-export async function sendJoinUsThankYouEmail(email: string, name: string, type: string) {
-  const typeLabel = type === 'ambassador' ? 'Brand Ambassador' : type === 'reviews' ? 'Review & Feedback' : 'MCQ Data'
-  const mailOptions = {
-    from: 'Preptio <support@preptio.com>',
-    to: email,
-    subject: `Thank you for joining Preptio (${typeLabel})`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 40px; color: #1e293b;">
-        <h2 style="color: #16a34a; margin-top: 0;">Thank you, ${name || 'there'}!</h2>
-        <p>We appreciate your interest in helping Preptio grow.</p>
-        <p>Our team will review your submission and reach out soon.</p>
-        <div style="background: #f8fafc; border-radius: 8px; padding: 16px; margin: 24px 0; color: #475569;">
-          <strong>Category:</strong> ${typeLabel}
-        </div>
-        <p style="font-size: 14px; color: #64748b;">If you have more details, you can reply to this email.</p>
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 32px 0;">
-        <p style="font-size: 12px; color: #94a3b8; text-align: center;">Preptio &copy; ${new Date().getFullYear()}</p>
-      </div>
-    `,
-  }
-  return transporter.sendMail(mailOptions)
-}
-
 export async function sendJoinUsReplyEmail(email: string, name: string, type: string, message: string) {
-  const typeLabel = type === 'ambassador' ? 'Brand Ambassador' : type === 'reviews' ? 'Review & Feedback' : 'MCQ Data'
+  const typeLabel = type === 'reviews' ? 'Review & Feedback' : 'Institutional Inquiry'
   const mailOptions = {
     from: 'Preptio <support@preptio.com>',
     to: email,
@@ -463,42 +440,6 @@ export async function sendJoinUsReplyEmail(email: string, name: string, type: st
         <p style="font-size: 14px; color: #64748b;">Category: ${typeLabel}</p>
         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 32px 0;">
         <p style="font-size: 12px; color: #94a3b8; text-align: center;">Preptio &copy; ${new Date().getFullYear()}</p>
-      </div>
-    `,
-  }
-  return transporter.sendMail(mailOptions)
-}
-
-export async function sendJoinUsAdminEmail(payload: {
-  name: string
-  email: string
-  phone?: string
-  institute?: string
-  role?: string
-  experience?: string
-  message?: string
-  type: string
-}) {
-  const typeLabel = payload.type === 'ambassador' ? 'Brand Ambassador' : payload.type === 'reviews' ? 'Review & Feedback' : 'MCQ Data'
-  const mailOptions = {
-    from: 'Preptio <support@preptio.com>',
-    to: process.env.SMTP_USER,
-    subject: `New Join Us submission (${typeLabel})`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 650px; margin: auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; color: #1e293b;">
-        <h2 style="color: #16a34a; margin-top: 0;">New Join Us Submission</h2>
-        <p><strong>Category:</strong> ${typeLabel}</p>
-        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 16px 0;">
-        <p><strong>Name:</strong> ${payload.name}</p>
-        <p><strong>Email:</strong> ${payload.email}</p>
-        <p><strong>Phone:</strong> ${payload.phone || 'N/A'}</p>
-        <p><strong>Institute:</strong> ${payload.institute || 'N/A'}</p>
-        <p><strong>Role:</strong> ${payload.role || 'N/A'}</p>
-        <p><strong>Experience:</strong> ${payload.experience || 'N/A'}</p>
-        <p><strong>Message:</strong></p>
-        <div style="background: #f8fafc; border-radius: 8px; padding: 16px; color: #475569;">
-          ${payload.message || 'N/A'}
-        </div>
       </div>
     `,
   }

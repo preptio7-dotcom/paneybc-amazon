@@ -69,7 +69,7 @@ export function HomepageContent({ blogEnabled = false }: { blogEnabled?: boolean
     DEFAULT_HOMEPAGE_HERO_MOTION_SETTINGS
   )
   const [featureShowcaseVisibility, setFeatureShowcaseVisibility] =
-    useState<BetaFeatureVisibility>('beta_ambassador')
+    useState<BetaFeatureVisibility>('beta')
   const reduceMotion = useMotionGuard()
   const { user } = useAuth()
 
@@ -143,7 +143,7 @@ export function HomepageContent({ blogEnabled = false }: { blogEnabled?: boolean
     const privileged = user?.role === 'admin' || user?.role === 'super_admin'
     return (
       privileged ||
-      canAccessBetaFeature(featureShowcaseVisibility, user?.studentRole)
+      canAccessBetaFeature(featureShowcaseVisibility)
     )
   }, [featureShowcaseVisibility, user?.role, user?.studentRole])
 

@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Invalid role filter' }, { status: 400 })
       }
     }
-    if (studentRole && !['user', 'ambassador', 'paid', 'unpaid', 'all'].includes(studentRole)) {
+    if (studentRole && !['user', 'paid', 'unpaid', 'all'].includes(studentRole)) {
       return NextResponse.json({ error: 'Invalid student role filter' }, { status: 400 })
     }
     if (studentRole && studentRole !== 'all') {
@@ -309,23 +309,6 @@ export async function PATCH(request: NextRequest) {
         updatedKeys: Object.keys(updateData),
       },
     })
-
-    // Auto-assign referral code when a user is promoted to ambassador
-    if (updated.studentRole === 'ambassador') {
-      try {
-        const freshUser = await prisma.user.findUnique({
-          where: { id: userId },
-          select: { referralCode: true, name: true, email: true },
-        })
-        if (freshUser && !freshUser.referralCode) {
-          const { assignReferralToAmbassador } = await import('@/lib/referral')
-          await assignReferralToAmbassador(userId, freshUser.name || freshUser.email)
-        }
-      } catch (referralError) {
-        console.error('[Referral] Failed to assign referral code:', referralError)
-        // Do not block the ambassador assignment — role is already saved
-      }
-    }
 
     return NextResponse.json({ user: updated })
   } catch (error: any) {

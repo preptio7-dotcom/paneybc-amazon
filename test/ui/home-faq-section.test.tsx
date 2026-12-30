@@ -13,7 +13,7 @@ describe('Home FAQ visibility', () => {
     vi.clearAllMocks()
   })
 
-  it('hides beta FAQ for non-ambassador users', async () => {
+  it('hides beta FAQ for student users', async () => {
     mockUseAuth.mockReturnValue({
       user: { studentRole: 'unpaid' },
       loading: false,
@@ -25,7 +25,7 @@ describe('Home FAQ visibility', () => {
         ok: true,
         json: async () => ({
           testSettings: {
-            betaFeatures: { faq: 'beta_ambassador' },
+            betaFeatures: { faq: 'beta' },
             faq: {
               items: [],
             },
@@ -41,9 +41,9 @@ describe('Home FAQ visibility', () => {
     })
   })
 
-  it('shows beta FAQ for ambassadors', async () => {
+  it('shows beta FAQ for admins', async () => {
     mockUseAuth.mockReturnValue({
-      user: { studentRole: 'ambassador' },
+      user: { role: 'admin', studentRole: 'unpaid' },
       loading: false,
     })
 
@@ -53,7 +53,7 @@ describe('Home FAQ visibility', () => {
         ok: true,
         json: async () => ({
           testSettings: {
-            betaFeatures: { faq: 'beta_ambassador' },
+            betaFeatures: { faq: 'beta' },
             faq: {
               items: [{ question: 'What is Preptio?', answer: 'Practice platform.' }],
             },

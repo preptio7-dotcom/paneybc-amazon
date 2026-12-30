@@ -46,8 +46,6 @@ export async function GET(request: NextRequest) {
           role: user.role,
           studentRole: user.studentRole,
           popupDismissed: user.popupDismissed,
-          referralCode: user.referralCode,
-          referralLink: user.referralLink,
           org: toPublicOrgSummary(orgMembership),
         },
       },

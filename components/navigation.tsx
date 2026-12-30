@@ -48,7 +48,7 @@ export function Navigation() {
   const isPrivilegedUser = user?.role === 'admin' || user?.role === 'super_admin'
   const canAccessAnalyticsFeature =
     isPrivilegedUser ||
-    canAccessBetaFeature(betaFeatures.performanceAnalytics, user?.studentRole)
+    canAccessBetaFeature(betaFeatures.performanceAnalytics)
   const practiceLinks = [
     { href: '/weak-area', label: 'Weak Area Intensive' },
     { href: '/wrong-answers', label: 'Practice Wrong Answers' },
@@ -145,14 +145,12 @@ export function Navigation() {
   }
 
   const betaNavItems = useMemo(() => {
-    if (user?.studentRole !== 'ambassador') return []
+    if (!isPrivilegedUser) return []
     return betaFeatureDefinitions.filter(
       (item) => item.key !== 'studentFeedback' && betaFeatures[item.key] !== 'public'
     )
-  }, [betaFeatures, user?.studentRole])
-  const showFeatureShowcaseInMainNav =
-    isPrivilegedUser ||
-    canAccessBetaFeature(betaFeatures.homepageFeatureShowcase, user?.studentRole)
+  }, [betaFeatures, isPrivilegedUser])
+  const showFeatureShowcaseInMainNav = canAccessBetaFeature(betaFeatures.homepageFeatureShowcase)
   const showBetaLinks = betaNavItems.length > 0
   const useFrostedNavbar = isScrolled || isMenuOpen
   const profileHref = user?.role === 'student' ? '/dashboard/settings' : '/admin/users'

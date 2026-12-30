@@ -49,18 +49,10 @@ export async function GET(request: NextRequest) {
     const betaFeatures = extractBetaFeatureSettings(savedTestSettings)
     const visibility = betaFeatures.studentFeedback
 
-    let canView = canAccessBetaFeature(visibility, null)
-    if (!canView && currentUser) {
-      if (currentUser.role === 'admin' || currentUser.role === 'super_admin') {
-        canView = true
-      } else {
-        const user = await prisma.user.findUnique({
-          where: { id: currentUser.userId },
-          select: { studentRole: true },
-        })
-        canView = canAccessBetaFeature(visibility, user?.studentRole)
-      }
-    }
+    const canView =
+      canAccessBetaFeature(visibility) ||
+      currentUser?.role === 'admin' ||
+      currentUser?.role === 'super_admin'
 
     if (!canView) {
       return NextResponse.json(

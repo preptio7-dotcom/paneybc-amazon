@@ -9,17 +9,17 @@ export const BETA_FEATURE_KEYS = [
 ] as const
 
 export type BetaFeatureKey = (typeof BETA_FEATURE_KEYS)[number]
-export type BetaFeatureVisibility = 'public' | 'beta_ambassador'
+export type BetaFeatureVisibility = 'public' | 'beta'
 export type BetaFeatureSettings = Record<BetaFeatureKey, BetaFeatureVisibility>
 
 export const DEFAULT_BETA_FEATURE_SETTINGS: BetaFeatureSettings = {
-  faq: 'beta_ambassador',
-  studentFeedback: 'beta_ambassador',
-  blog: 'beta_ambassador',
+  faq: 'beta',
+  studentFeedback: 'beta',
+  blog: 'beta',
   performanceAnalytics: 'public',
-  aiRecommendations: 'beta_ambassador',
-  homepageFeatureShowcase: 'beta_ambassador',
-  institutionalEnrollment: 'beta_ambassador',
+  aiRecommendations: 'beta',
+  homepageFeatureShowcase: 'beta',
+  institutionalEnrollment: 'beta',
 }
 
 function asRecord(value: unknown) {
@@ -28,7 +28,7 @@ function asRecord(value: unknown) {
 }
 
 export function normalizeBetaFeatureVisibility(value: unknown): BetaFeatureVisibility {
-  return value === 'public' ? 'public' : 'beta_ambassador'
+  return value === 'public' ? 'public' : 'beta'
 }
 
 export function extractBetaFeatureSettings(testSettings: unknown): BetaFeatureSettings {
@@ -77,10 +77,6 @@ export function extractBetaFeatureSettings(testSettings: unknown): BetaFeatureSe
   }
 }
 
-export function canAccessBetaFeature(
-  visibility: BetaFeatureVisibility,
-  studentRole?: string | null
-) {
-  if (visibility === 'public') return true
-  return studentRole === 'ambassador'
+export function canAccessBetaFeature(visibility: BetaFeatureVisibility) {
+  return visibility === 'public'
 }

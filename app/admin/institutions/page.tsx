@@ -122,7 +122,7 @@ export default function AdminInstitutionsPage() {
   const handleToggleBeta = async (checked: boolean) => {
     const nextSettings: BetaFeatureSettings = {
       ...betaFeatures,
-      institutionalEnrollment: checked ? 'public' : 'beta_ambassador',
+      institutionalEnrollment: checked ? 'public' : 'beta',
     }
     setBetaFeatures(nextSettings)
 
@@ -142,7 +142,7 @@ export default function AdminInstitutionsPage() {
         title: 'Beta Setting Updated',
         description: checked
           ? 'Institutional page and badges are now PUBLIC to all visitors.'
-          : 'Institutional page is now restricted to BETA Ambassadors and Admins.',
+          : 'Institutional page is now restricted to admin-only Beta.',
       })
     } catch (error: any) {
       toast({
@@ -274,11 +274,11 @@ export default function AdminInstitutionsPage() {
                           : 'bg-amber-100 text-amber-800 border border-amber-200'
                       }`}
                     >
-                      {isPublic ? 'Public Active (Live to Everyone)' : 'Ambassador Beta (Testing Only)'}
+                      {isPublic ? 'Public Active (Live to Everyone)' : 'Beta Only (Admin Preview)'}
                     </span>
                   </CardTitle>
                   <CardDescription className="text-xs text-slate-500 mt-1">
-                    Control whether the `/institutions` page, homepage hero badge, and footer links are visible to all public visitors or only beta ambassadors.
+                    Control whether the `/institutions` page, homepage hero badge, and footer links are visible to all public visitors or only admins in Beta.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-3">

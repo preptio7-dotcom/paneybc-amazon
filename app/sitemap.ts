@@ -51,11 +51,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? 0.9
           : route === '/about'
             ? 0.8
-            : route === '/ambassador'
-              ? 0.7
-              : route === '/contact'
-                ? 0.6
-                : 0.5,
+            : route === '/contact'
+              ? 0.6
+              : 0.5,
   }))
 
   try {

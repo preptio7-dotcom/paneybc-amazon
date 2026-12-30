@@ -5,7 +5,7 @@ type MockUser = {
   email: string
   name: string
   role: 'student' | 'admin'
-  studentRole: 'user' | 'ambassador' | 'unpaid' | null
+  studentRole: 'user' | 'unpaid' | null
 }
 
 const analyticsFixture = {
@@ -120,8 +120,8 @@ async function mockAnalyticsBetaApis(page: Page, user: MockUser, allowAnalytics:
         welcomeMessageTemplate: 'Welcome back, {{name}}!',
         testSettings: {
           betaFeatures: {
-            performanceAnalytics: 'beta_ambassador',
-            aiRecommendations: 'beta_ambassador',
+            performanceAnalytics: 'beta',
+            aiRecommendations: 'beta',
             blog: 'public',
             faq: 'public',
             studentFeedback: 'public',
@@ -172,21 +172,6 @@ test.describe('Analytics Beta Gating', () => {
 
     await expect(page.getByText('Beta Access Required')).toBeVisible()
     await expect(page.getByText('Performance analytics is currently in beta testing.')).toBeVisible()
-  })
-
-  test('ambassador can access analytics beta', async ({ page }) => {
-    await mockAnalyticsBetaApis(page, {
-      id: 'user-ambassador',
-      email: 'ambassador@preptio.test',
-      name: 'Ambassador User',
-      role: 'student',
-      studentRole: 'ambassador',
-    }, true)
-
-    await page.goto('/dashboard/analytics')
-
-    await expect(page.getByRole('heading', { name: 'Exam Readiness Score' })).toBeVisible()
-    await expect(page.getByText('Beta Access Required')).not.toBeVisible()
   })
 
   test('admin can access analytics beta', async ({ page }) => {

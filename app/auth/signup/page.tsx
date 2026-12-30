@@ -58,8 +58,6 @@ export default function SignupPage() {
     website: '',
   })
 
-  const [referralCode, setReferralCode] = useState('')
-  const [referralError, setReferralError] = useState<string | null>(null)
   const [isSelfStudy, setIsSelfStudy] = useState(false)
   const [lockedEmail, setLockedEmail] = useState<string | null>(null)
   const [inviteToken, setInviteToken] = useState<string | null>(null)
@@ -84,10 +82,6 @@ export default function SignupPage() {
     if (typeof window !== 'undefined') {
       try {
         const urlParams = new URLSearchParams(window.location.search)
-        const ref = urlParams.get('ref')
-        if (ref) {
-          setReferralCode(ref.toUpperCase().trim())
-        }
         const emailParam = urlParams.get('email')
         if (emailParam) {
           const decoded = decodeURIComponent(emailParam).trim().toLowerCase()
@@ -416,23 +410,17 @@ export default function SignupPage() {
       // Auth state drives the single redirect effect above.
     } catch (error: any) {
       const msg = error.message || 'An error occurred. Please try again.'
-      if (msg.toLowerCase().includes('referral') || msg.toLowerCase().includes('referral code')) {
-        setReferralError(msg)
-      } else {
-        toast({
-          title: 'Error',
-          description: msg,
-          variant: 'destructive',
-        })
-      }
+      toast({
+        title: 'Error',
+        description: msg,
+        variant: 'destructive',
+      })
     } finally {
       setIsLoading(false)
     }
   }
 
   const performRegister = async (code: string) => {
-    setReferralError(null)
-
     const registerData: any = {
       degree: formData.degree,
       level: formData.level,
@@ -452,10 +440,6 @@ export default function SignupPage() {
       verificationToken: code,
       website: formData.website,
       startedAt: formStartedAt,
-    }
-
-    if (referralCode.trim()) {
-      registerData.referralCode = referralCode.trim().toUpperCase()
     }
 
     await register(formData.email.trim(), formData.password, formData.name.trim(), registerData)
@@ -892,33 +876,6 @@ export default function SignupPage() {
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <label htmlFor="referralCode" className="text-sm font-medium text-gray-700">
-                        Referral Code <span className="text-slate-500 font-normal">(optional)</span>
-                      </label>
-                      <Input
-                        id="referralCode"
-                        name="referralCode"
-                        type="text"
-                        placeholder="e.g. ALI-2934"
-                        value={referralCode}
-                        onChange={(e) => {
-                          setReferralCode(e.target.value.toUpperCase())
-                          setReferralError(null)
-                        }}
-                        disabled={isLoading}
-                        className={`border-gray-200 focus:border-[#0F7938] focus:ring-[#0F7938] ${referralError ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
-                      />
-                      <p className="text-xs text-slate-500">
-                        Have a referral code from a Preptio ambassador? Enter it here.
-                      </p>
-                      {referralCode.trim() && !/^[A-Z]+-\d{4}$/.test(referralCode.trim()) && !referralError && (
-                        <p className="text-xs text-amber-600 font-medium">Referral codes look like: ALI-2934</p>
-                      )}
-                      {referralError && (
-                        <p className="text-xs text-red-600 font-medium">{referralError}</p>
-                      )}
-                    </div>
                   </>
                 )}
 

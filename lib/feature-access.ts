@@ -49,7 +49,7 @@ export async function resolveFeatureAccess(
   const betaFeatures = extractBetaFeatureSettings(savedTestSettings)
   const visibility = betaFeatures[featureKey]
   const isPrivileged = user.role === 'admin' || user.role === 'super_admin'
-  const hasAccess = isPrivileged || canAccessBetaFeature(visibility, user.studentRole)
+  const hasAccess = isPrivileged || canAccessBetaFeature(visibility)
   if (!hasAccess) {
     return null
   }

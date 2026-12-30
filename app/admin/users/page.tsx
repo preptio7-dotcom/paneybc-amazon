@@ -24,7 +24,7 @@ type UserRow = {
   name: string
   email: string
   role: 'student' | 'admin' | 'super_admin'
-  studentRole: 'user' | 'ambassador' | 'paid' | 'unpaid'
+  studentRole: 'user' | 'paid' | 'unpaid'
   degree: string
   level: string
   institute: string
@@ -45,7 +45,7 @@ type EditForm = {
   studentId: string
   phone: string
   instituteRating: number
-  studentRole: 'user' | 'ambassador' | 'paid' | 'unpaid'
+  studentRole: 'user' | 'paid' | 'unpaid'
 }
 
 type UserTableColumnKey =
@@ -62,7 +62,7 @@ type UserTableColumnKey =
 
 type SelectedColumnState = 'all' | UserTableColumnKey
 
-const studentRoleOptions: EditForm['studentRole'][] = ['user', 'ambassador', 'paid', 'unpaid']
+const studentRoleOptions: EditForm['studentRole'][] = ['user', 'paid', 'unpaid']
 const PAGE_SIZE = 5
 const ADVANCED_COLUMN_OPTIONS: Array<{ key: UserTableColumnKey; label: string }> = [
   { key: 'email', label: 'Email' },
@@ -86,7 +86,7 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'admin'>('all')
-  const [studentRoleFilter, setStudentRoleFilter] = useState<'all' | 'user' | 'ambassador' | 'paid' | 'unpaid'>('all')
+  const [studentRoleFilter, setStudentRoleFilter] = useState<'all' | 'user' | 'paid' | 'unpaid'>('all')
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'banned'>('all')
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [editingUser, setEditingUser] = useState<UserRow | null>(null)
@@ -368,14 +368,13 @@ export default function AdminUsersPage() {
                 <select
                   value={studentRoleFilter}
                   onChange={(e) => {
-                    setStudentRoleFilter(e.target.value as 'all' | 'user' | 'ambassador' | 'paid' | 'unpaid')
+                    setStudentRoleFilter(e.target.value as 'all' | 'user' | 'paid' | 'unpaid')
                     setCurrentPage(1)
                   }}
                   className="border border-border rounded-md px-3 py-2 text-sm"
                 >
                   <option value="all">All student roles</option>
                   <option value="user">User</option>
-                  <option value="ambassador">Ambassador</option>
                   <option value="paid">Paid</option>
                   <option value="unpaid">Unpaid</option>
                 </select>

@@ -18,7 +18,7 @@ type HomeFaqState = {
 }
 
 const defaultFaqState: HomeFaqState = {
-  visibility: 'beta_ambassador',
+  visibility: 'beta',
   items: faqData,
   featuredIds: faqData.slice(0, 5).map((item) => item.id),
 }
@@ -81,9 +81,10 @@ export function HomeFaqSection({
     loadFaqSettings()
   }, [])
 
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
   const canAccessFaq = useMemo(
-    () => canAccessBetaFeature(faqState.visibility, user?.studentRole),
-    [faqState.visibility, user?.studentRole]
+    () => isAdmin || canAccessBetaFeature(faqState.visibility),
+    [faqState.visibility, isAdmin]
   )
 
   if (!isLoaded) {
@@ -98,7 +99,7 @@ export function HomeFaqSection({
     return null
   }
 
-  const betaLabel = faqState.visibility === 'beta_ambassador' ? 'Beta' : undefined
+  const betaLabel = faqState.visibility === 'beta' ? 'Beta' : undefined
 
   return (
     <FAQSection

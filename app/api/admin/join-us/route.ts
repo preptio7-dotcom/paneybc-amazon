@@ -32,25 +32,18 @@ export async function GET(req: Request) {
       ]
     }
 
-    const [submissions, totalCount, newAmbassadorCount] = await Promise.all([
+    const [submissions, totalCount] = await Promise.all([
       prisma.joinUsRequest.findMany({
         where,
         orderBy: { createdAt: 'desc' },
         take: limit,
       }),
       prisma.joinUsRequest.count({ where }),
-      prisma.joinUsRequest.count({
-        where: {
-          type: 'ambassador',
-          status: 'new',
-        },
-      }),
     ])
 
     return NextResponse.json({
       submissions,
       totalCount,
-      newAmbassadorCount,
     })
   } catch (error: any) {
     console.error('Join Us admin fetch error:', error)

@@ -15,7 +15,6 @@ import { getActiveAvatarPack, resolveAvatarForUser } from '@/lib/avatar-pack-ser
 import { detectReferrerSource } from '@/lib/blog-analytics'
 import { sendInstituteSuggestionAdminEmail } from '@/lib/email'
 import { getInstituteKey } from '@/lib/institutes'
-import { invalidateCache } from '@/lib/cache'
 import { getJwtSecret } from '@/lib/jwt-secret'
 
 const REGISTER_ENDPOINT = '/api/auth/register'
@@ -98,7 +97,6 @@ export async function POST(request: NextRequest) {
       website,
       startedAt,
       blogReferral,
-      referralCode,
     } = await request.json()
 
     const suspiciousInput = detectSuspiciousInput({
@@ -113,7 +111,6 @@ export async function POST(request: NextRequest) {
       cenNumber,
       phone,
       website,
-      referralCode,
     })
     if (suspiciousInput) {
       await logSecurityEvent({
@@ -239,32 +236,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'CEN number is already in use' }, { status: 409 })
       }
       return NextResponse.json({ error: 'User already exists' }, { status: 409 })
-    }
-
-    let validatedReferrerId: string | null = null
-    if (referralCode && typeof referralCode === 'string') {
-      const code = referralCode.toUpperCase().trim()
-
-      if (!/^[A-Z]+-\d{4}$/.test(code)) {
-        return NextResponse.json(
-          { error: 'Invalid referral code format. Codes look like: ALI-2934' },
-          { status: 400 }
-        )
-      }
-
-      const referrer = await prisma.user.findUnique({
-        where: { referralCode: code },
-        select: { id: true }
-      })
-
-      if (!referrer) {
-        return NextResponse.json(
-          { error: 'Referral code not found. Please check the code and try again.' },
-          { status: 400 }
-        )
-      }
-
-      validatedReferrerId = referrer.id
     }
 
     const hashedPassword = await bcryptjs.hash(password, 10)
@@ -399,26 +370,6 @@ export async function POST(request: NextRequest) {
         }
       } catch {
         // Do not block registration on analytics attribution failures.
-      }
-    }
-
-    if (validatedReferrerId) {
-      try {
-        await prisma.referralSignup.create({
-          data: {
-            referralCode: String(referralCode).toUpperCase().trim(),
-            referrerId: validatedReferrerId,
-            newUserId: createdUserWithAvatar.id,
-            newUserName: createdUserWithAvatar.name || '',
-            newUserEmail: createdUserWithAvatar.email,
-            page: 'signup',
-          },
-        })
-        invalidateCache('admin:referrals')
-        invalidateCache('ambassador:stats:' + validatedReferrerId)
-        invalidateCache('ambassador:referral-signups:' + validatedReferrerId)
-      } catch (error) {
-        console.error('[Referral] Failed to record referral signup:', error)
       }
     }
 

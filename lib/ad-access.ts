@@ -1,7 +1,7 @@
 type AdAccessUser =
   | {
       role?: 'student' | 'admin' | 'super_admin' | string
-      studentRole?: 'user' | 'unpaid' | 'paid' | 'ambassador' | string
+      studentRole?: 'user' | 'unpaid' | 'paid' | string
       adsFreeUntil?: Date | string | null
     }
   | null
@@ -99,7 +99,6 @@ export function getUserAdRestrictionReason(user: AdAccessUser): string | null {
   if (studentRole === 'unpaid') return null
   if (studentRole === 'user') return null
   if (studentRole === 'paid') return 'paid-role'
-  if (studentRole === 'ambassador') return 'ambassador-role'
   return `blocked-student-role:${studentRole}`
 }
 
@@ -135,7 +134,6 @@ export type AdConfig = {
   blockedPaths: string[]
   showAdsToUnpaid: boolean
   showAdsToPaid: boolean
-  showAdsToAmbassador: boolean
 }
 
 // ✅ FIX: correctly handles /dashboard/* matching /dashboard (no trailing slash)
@@ -177,7 +175,6 @@ export function shouldLoadAdsForContext(
   // Previously a paid user on / would still see ads because path check came last
   const studentRole = user?.studentRole || 'unpaid'
   if (studentRole === 'paid' && !config.showAdsToPaid) return false
-  if (studentRole === 'ambassador' && !config.showAdsToAmbassador) return false
   if ((studentRole === 'unpaid' || studentRole === 'user') && !config.showAdsToUnpaid) return false
 
   // Then check paths

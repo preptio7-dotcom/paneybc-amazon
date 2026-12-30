@@ -26,10 +26,8 @@ import {
   Palette,
   PenSquare,
   Settings,
-  Share2,
   Shield,
   Upload,
-  UserRoundCheck,
   User as UserIcon,
   Users,
   X,
@@ -41,7 +39,6 @@ type AdminBadgeState = {
   activeThreatIpCount: number
   pendingFeedbackCount: number
   newUsersTodayCount: number
-  pendingAmbassadorCount: number
   notificationCount: number
 }
 
@@ -80,8 +77,6 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Users', href: '/admin/users', icon: Users, badgeKey: 'newUsersTodayCount' },
       { label: 'Student Profiles', href: '/admin/analytics/students', icon: UserIcon },
-      { label: 'Ambassador Apps', href: '/admin/join-us', icon: UserRoundCheck, badgeKey: 'pendingAmbassadorCount' },
-      { label: 'Referrals', href: '/admin/referrals', icon: Share2 },
       { label: 'Feedback', href: '/admin/feedback', icon: MessageSquare, badgeKey: 'pendingFeedbackCount' },
       { label: 'Community Reports', href: '/admin/community-reports', icon: Shield },
       { label: 'Reports', href: '/admin/reports', icon: BarChart2 },
@@ -138,7 +133,6 @@ const ADMIN_TITLE_OVERRIDES: Array<{ match: RegExp; title: string }> = [
   { match: /^\/admin\/questions$/, title: 'Question Management' },
   { match: /^\/admin\/analytics$/, title: 'Analytics & Reports' },
   { match: /^\/admin\/users$/, title: 'User Management' },
-  { match: /^\/admin\/referrals$/, title: 'Ambassador Referrals' },
   { match: /^\/admin\/subscriptions$/, title: 'Subscription Requests' },
   { match: /^\/admin\/paywall$/, title: 'Paywall Access & Prices' },
   { match: /^\/admin\/payment-methods$/, title: 'Payment Methods' },
@@ -155,7 +149,6 @@ function getBadgeColor(item: NavItem) {
   if (item.badgeKey === 'activeThreatIpCount') return 'bg-red-600 text-white'
   if (item.badgeKey === 'pendingFeedbackCount') return 'bg-amber-500 text-white'
   if (item.badgeKey === 'newUsersTodayCount') return 'bg-blue-500 text-white'
-  if (item.badgeKey === 'pendingAmbassadorCount') return 'bg-emerald-500 text-white'
   return 'bg-slate-600 text-white'
 }
 
@@ -222,7 +215,6 @@ export function AdminHeader() {
     activeThreatIpCount: 0,
     pendingFeedbackCount: 0,
     newUsersTodayCount: 0,
-    pendingAmbassadorCount: 0,
     notificationCount: 0,
   })
 
@@ -247,7 +239,6 @@ export function AdminHeader() {
           activeThreatIpCount: Number(data?.activeThreatIpCount || 0),
           pendingFeedbackCount: Number(data?.pendingFeedbackCount || 0),
           newUsersTodayCount: Number(data?.newUsersTodayCount || 0),
-          pendingAmbassadorCount: Number(data?.pendingAmbassadorCount || 0),
           notificationCount: Number(data?.notificationCount || 0),
         })
       } catch {

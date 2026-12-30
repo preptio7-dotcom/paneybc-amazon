@@ -68,7 +68,7 @@ export default function InstitutionsPage() {
           const isPermitted =
             user?.role === 'admin' ||
             user?.role === 'super_admin' ||
-            canAccessBetaFeature(beta.institutionalEnrollment, user?.studentRole)
+            canAccessBetaFeature(beta.institutionalEnrollment)
           setIsBetaActive(isPermitted)
         }
       } catch {

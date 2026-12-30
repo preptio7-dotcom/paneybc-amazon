@@ -12,9 +12,7 @@ export function isPrivilegedBlogViewer(viewer?: BlogViewer | null) {
 }
 
 export function canViewBetaBlogPosts(viewer?: BlogViewer | null) {
-  if (!viewer) return false
-  if (isPrivilegedBlogViewer(viewer)) return true
-  return viewer.studentRole === 'ambassador'
+  return isPrivilegedBlogViewer(viewer)
 }
 
 export function canViewBlogFeature(
@@ -22,7 +20,7 @@ export function canViewBlogFeature(
   viewer?: BlogViewer | null
 ) {
   if (isPrivilegedBlogViewer(viewer)) return true
-  return canAccessBetaFeature(visibility, viewer?.studentRole)
+  return canAccessBetaFeature(visibility)
 }
 
 export function buildBlogPostVisibilityFilter(viewer?: BlogViewer | null) {

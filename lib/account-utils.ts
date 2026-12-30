@@ -26,7 +26,7 @@ export const DEFAULT_REGISTRATION_INSTITUTES = [
   'THE TIPS COLLEGE OF ACCOUNTANCY (TCA)',
   'WAH COLLEGE OF ACCOUNTANCY',
 ] as const
-export const STUDENT_ROLE_OPTIONS = ['user', 'ambassador', 'paid', 'unpaid'] as const
+export const STUDENT_ROLE_OPTIONS = ['user', 'paid', 'unpaid'] as const
 
 export type StudentRoleValue = (typeof STUDENT_ROLE_OPTIONS)[number]
 

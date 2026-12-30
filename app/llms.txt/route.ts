@@ -35,7 +35,6 @@ Preptio provides comprehensive ICAP-aligned multiple choice questions, chapter-w
 - [Institutions & Faculty](${BASE_URL}/institutions): Campus licensing, bulk student enrollment, teacher analytics cockpit, and native Windows app push notifications.
 - [Community Discussion](${BASE_URL}/community): Peer discussion forum for ICAP CA students to collaborate on questions and notes.
 - [Blog & Study Guides](${BASE_URL}/blog): Preparation tips, subject strategies, and ICAP exam updates.
-- [Ambassador Program](${BASE_URL}/ambassador): Campus ambassador and student community leader program.
 - [Contact Support](${BASE_URL}/contact): Get in touch with our academic support team.
 - [Sitemap](${BASE_URL}/sitemap.xml): Complete XML sitemap of all public pages and articles.
 

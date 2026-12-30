@@ -14,7 +14,6 @@ enum UserRole {
 
 enum StudentRole {
   user
-  ambassador
   paid
   unpaid
 }
@@ -284,8 +283,6 @@ model User {
   practiceStreakLastDate DateTime?
   resetPasswordToken   String?
   resetPasswordExpires DateTime?
-  referralCode         String?  @unique
-  referralLink         String?
   popupDismissed       Boolean  @default(false)
   adminPermissions     Json?    @map("admin_permissions")
   adsFreeUntil         DateTime? @map("ads_free_until")
@@ -300,8 +297,6 @@ model User {
   streakAuditLogs          StreakAuditLog[]
   badges                   UserBadge[]
   mockTestQuestionHistory  MockTestQuestionHistory[]
-  referralsMade            ReferralSignup[] @relation("ReferrerSignups")
-  referredBy               ReferralSignup?  @relation("ReferredUser")
   studentNotes             StudentNote[]    @relation("StudentNotes")
   studentTags              StudentTag[]     @relation("StudentTags")
   communityCategoriesCreated CommunityCategory[] @relation("CommunityCategoryCreator")
@@ -1321,24 +1316,6 @@ model BlogAnalyticsEvent {
   @@index([sessionId])
   @@index([postId, createdAt])
   @@map("blog_analytics_events")
-}
-
-model ReferralSignup {
-  id              String   @id @default(cuid())
-  referralCode    String
-  referrerId      String
-  newUserId       String   @unique
-  newUserName     String
-  newUserEmail    String
-  signedUpAt      DateTime @default(now())
-  page            String?
-
-  referrer  User @relation("ReferrerSignups", fields: [referrerId], references: [id], onDelete: Cascade)
-  newUser   User @relation("ReferredUser", fields: [newUserId], references: [id], onDelete: Cascade)
-
-  @@index([referralCode])
-  @@index([referrerId])
-  @@index([signedUpAt])
 }
 
 model StudentNote {

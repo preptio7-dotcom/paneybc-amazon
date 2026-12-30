@@ -23,7 +23,7 @@ type FeedbackReview = {
 
 type FeedbackPayload = {
   sectionVisible: boolean
-  visibility?: 'public' | 'beta_ambassador'
+  visibility?: 'public' | 'beta'
   averageRating: number | null
   totalReviews: number
   reviews: FeedbackReview[]
@@ -302,9 +302,9 @@ export function HomeFeedbackSection({
 
   const useCarousel = reviews.length >= 3
   const visibility = payload?.visibility ?? 'public'
-  const canViewForRole = canAccessBetaFeature(visibility, user?.studentRole) || user?.role === 'admin' || user?.role === 'super_admin'
+  const canViewForRole = canAccessBetaFeature(visibility) || user?.role === 'admin' || user?.role === 'super_admin'
   const sectionVisible = Boolean(payload?.sectionVisible && reviews.length > 0 && canViewForRole)
-  const isBeta = payload?.visibility === 'beta_ambassador'
+  const isBeta = payload?.visibility === 'beta'
   const isDark = themeVariant === 'dark'
   const autoplayDelay = isSmall375 ? AUTO_SCROLL_MS_375 : isSmall414 ? AUTO_SCROLL_MS_414 : AUTO_SCROLL_MS
 
