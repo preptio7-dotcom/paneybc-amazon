@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     valid: true,
     code: influencer.referralCode,
-    influencerName: influencer.user.name,
+    influencerName: influencer.account.name,
     planId: plan.id,
     planName: plan.name,
     basePricePkr: plan.basePricePkr,

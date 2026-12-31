@@ -93,6 +93,122 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedEmail = sanitizeEmail(email)
+
+    // Partner accounts live in a separate table and can never authenticate as
+    // student accounts. Handle them before the student User lookup.
+    const partnerAccount = await prisma.influencerAccount.findUnique({
+      where: { email: normalizedEmail },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        password: true,
+        profile: { select: { status: true } },
+      },
+    })
+
+    if (partnerAccount) {
+      if (!ipAccess.isWhitelisted) {
+        const accountLockRemaining = await getAccountLockRemainingSeconds(partnerAccount.id)
+        if (accountLockRemaining > 0) {
+          await logSecurityEvent({
+            ipAddress,
+            activityType: 'account_lockout',
+            status: 'blocked',
+            targetEndpoint: LOGIN_ENDPOINT,
+            targetUserId: partnerAccount.id,
+          })
+          return NextResponse.json(
+            {
+              error:
+                'Your account is temporarily locked due to multiple failed login attempts. Please reset your password or try again later.',
+            },
+            { status: 423 }
+          )
+        }
+      }
+
+      const isPartnerPasswordValid = await bcryptjs.compare(password, partnerAccount.password)
+      if (!isPartnerPasswordValid) {
+        if (!ipAccess.isWhitelisted) {
+          const failed = await registerFailedLoginAttempt({
+            ipAddress,
+            userId: partnerAccount.id,
+          })
+          await logSecurityEvent({
+            ipAddress,
+            activityType: 'failed_login',
+            status: failed.ipLockTriggered ? 'active_threat' : 'suspicious',
+            targetEndpoint: LOGIN_ENDPOINT,
+            targetUserId: partnerAccount.id,
+            attemptedEmail: normalizedEmail,
+          })
+          if (failed.ipLockTriggered) {
+            await logSecurityEvent({
+              ipAddress,
+              activityType: 'brute_force_attempt',
+              status: 'active_threat',
+              targetEndpoint: LOGIN_ENDPOINT,
+            })
+            await maybeAutoBlockIp({
+              ipAddress,
+              reason: 'Auto-blocked after repeated brute force attempts',
+              totalAttemptsBeforeBlock: failed.ipAttempts,
+            })
+            return NextResponse.json(
+              { error: 'Too many attempts. Please try again in 15 minutes.' },
+              { status: 429 }
+            )
+          }
+        }
+        return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
+      }
+
+      if (!ipAccess.isWhitelisted) {
+        await clearLoginFailureState({ ipAddress, userId: partnerAccount.id })
+      }
+
+      const partnerToken = jwt.sign(
+        { userId: partnerAccount.id, email: partnerAccount.email, role: 'influencer' },
+        getJwtSecret(),
+        { expiresIn: '7d' }
+      )
+      const partnerResponse = NextResponse.json(
+        {
+          message: 'Login successful',
+          user: {
+            id: partnerAccount.id,
+            email: partnerAccount.email,
+            name: partnerAccount.name,
+            avatar: '/avatars/boy_1.png',
+            role: 'influencer',
+            studentRole: null,
+            influencerStatus: partnerAccount.profile?.status ?? null,
+            popupDismissed: true,
+            org: null,
+          },
+        },
+        { status: 200 }
+      )
+
+      const partnerCookieDomain = process.env.COOKIE_DOMAIN
+      const partnerIsProd = process.env.NODE_ENV === 'production'
+      const partnerHost = request.nextUrl.hostname
+      const partnerNormalizedDomain = partnerCookieDomain?.replace(/^\./, '')
+      const partnerShouldSetDomain = Boolean(
+        partnerIsProd && partnerNormalizedDomain && partnerHost && partnerHost.endsWith(partnerNormalizedDomain)
+      )
+      partnerResponse.cookies.set('token', partnerToken, {
+        httpOnly: true,
+        maxAge: 7 * 24 * 60 * 60,
+        sameSite: 'lax',
+        secure: partnerIsProd,
+        path: '/',
+        ...(partnerShouldSetDomain ? { domain: `.${partnerNormalizedDomain}` } : {}),
+      })
+      return partnerResponse
+    }
+
     const user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
       select: {
@@ -106,7 +222,6 @@ export async function POST(request: NextRequest) {
         popupDismissed: true,
         password: true,
         isBanned: true,
-        influencerProfile: { select: { status: true } },
       },
     })
 
@@ -260,7 +375,7 @@ export async function POST(request: NextRequest) {
           avatar: resolvedAvatar.avatar,
           role: user.role,
           studentRole: user.studentRole,
-          influencerStatus: user.influencerProfile?.status ?? null,
+          influencerStatus: null,
           popupDismissed: user.popupDismissed,
           org: toPublicOrgSummary(orgMembership),
         },

@@ -67,10 +67,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid characters in submitted details' }, { status: 400 })
     }
 
-    const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } })
-    if (existing) {
+    const [existingStudent, existingPartner] = await Promise.all([
+      prisma.user.findUnique({ where: { email }, select: { id: true } }),
+      prisma.influencerAccount.findUnique({ where: { email }, select: { id: true } }),
+    ])
+    if (existingStudent) {
       return NextResponse.json(
-        { error: 'An account with this email already exists. Partner accounts require a separate email from student accounts.' },
+        { error: 'A student account already uses this email. Partner accounts require a separate email from student accounts.' },
+        { status: 409 }
+      )
+    }
+    if (existingPartner) {
+      return NextResponse.json(
+        { error: 'A partner account with this email already exists. Please log in instead.' },
         { status: 409 }
       )
     }
@@ -79,18 +88,20 @@ export async function POST(request: NextRequest) {
     const verificationToken = crypto.randomBytes(24).toString('hex')
     const verificationExpires = new Date(Date.now() + 48 * 60 * 60 * 1000)
 
+    // Partner accounts are stored separately from student `User` rows. Creating
+    // an influencer application must never create a student account or any
+    // student access/paywall bypass.
     await prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
+      const account = await tx.influencerAccount.create({
         data: {
           email,
           password: passwordHash,
           name,
-          role: 'influencer',
         },
       })
       await tx.influencerProfile.create({
         data: {
-          userId: user.id,
+          influencerId: account.id,
           whatsappNumber,
           socialPlatforms,
           socialHandles: socialHandles || null,

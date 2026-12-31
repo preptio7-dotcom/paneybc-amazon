@@ -49,12 +49,17 @@ function table(rows: string) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;background:${CARD};border:1px solid ${BORDER};border-radius:14px;"><tr><td style="padding:6px 16px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr></table>`
 }
 
+const SUPPORT_FROM = 'Preptio <support@preptio.com>'
+const SUPPORT_REPLY_TO = 'support@preptio.com'
+
 async function send(to: string | string[], subject: string, body: string, text: string) {
-  const from = process.env.SMTP_USER
-  if (!from) return { success: false, error: 'SMTP_USER not configured' }
+  if (!process.env.SMTP_USER) {
+    return { success: false, error: 'SMTP_USER not configured' }
+  }
   try {
     await transporter.sendMail({
-      from,
+      from: SUPPORT_FROM,
+      replyTo: SUPPORT_REPLY_TO,
       to,
       subject,
       html: buildCampaignEmailHtml(body, { theme: 'dark' }),

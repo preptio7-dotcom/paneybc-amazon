@@ -69,13 +69,13 @@ export async function PATCH(request: NextRequest) {
     if (body.notifyPartners === true && changes.length) {
       const activePartners = await prisma.influencerProfile.findMany({
         where: { status: 'active' },
-        include: { user: { select: { name: true, email: true } } },
+        include: { account: { select: { name: true, email: true } } },
       })
       const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
       for (const partner of activePartners) {
         await sendPartnerBroadcastEmail({
-          email: partner.user.email,
-          name: partner.user.name,
+          email: partner.account.email,
+          name: partner.account.name,
           title: announcement.title,
           message: announcement.message,
           dashboardUrl: `${baseUrl}/earn-with-preptio/dashboard`,

@@ -26,7 +26,7 @@ export async function PATCH(request: NextRequest, context: Params) {
 
     const withdrawal = await prisma.withdrawalRequest.findUnique({
       where: { id },
-      include: { influencer: { include: { user: { select: { name: true, email: true } } } } },
+      include: { influencer: { include: { account: { select: { name: true, email: true } } } } },
     })
     if (!withdrawal) {
       return NextResponse.json({ error: 'Withdrawal request not found' }, { status: 404 })
@@ -47,8 +47,8 @@ export async function PATCH(request: NextRequest, context: Params) {
     try {
       const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
       await sendPartnerWithdrawalStatusEmail({
-        email: withdrawal.influencer.user.email,
-        name: withdrawal.influencer.user.name,
+        email: withdrawal.influencer.account.email,
+        name: withdrawal.influencer.account.name,
         amountPkr: withdrawal.amountPkr,
         status: updated.status as 'paid' | 'rejected',
         reason: updated.rejectionReason || undefined,

@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     const profile = await prisma.influencerProfile.findFirst({
       where: { verificationToken: token },
-      include: { user: { select: { name: true, email: true } } },
+      include: { account: { select: { name: true, email: true } } },
     })
 
     if (!profile || !profile.verificationExpires || profile.verificationExpires.getTime() < Date.now()) {
@@ -31,8 +31,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      name: profile.user.name,
-      email: profile.user.email,
+      name: profile.account.name,
+      email: profile.account.email,
       status: updated.status,
     })
   } catch (error: any) {

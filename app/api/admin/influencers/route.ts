@@ -22,8 +22,8 @@ export async function GET(request: NextRequest) {
     }
     if (search) {
       where.OR = [
-        { user: { name: { contains: search, mode: 'insensitive' } } },
-        { user: { email: { contains: search, mode: 'insensitive' } } },
+        { account: { name: { contains: search, mode: 'insensitive' } } },
+        { account: { email: { contains: search, mode: 'insensitive' } } },
         { referralCode: { contains: search.toUpperCase(), mode: 'insensitive' } },
       ]
     }
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
         where,
         orderBy: [{ createdAt: 'desc' }],
         include: {
-          user: { select: { id: true, name: true, email: true, createdAt: true, isBanned: true } },
+          account: { select: { id: true, name: true, email: true, createdAt: true } },
           referralTransactions: { select: { commissionEarnedPkr: true } },
           withdrawalRequests: { select: { amountPkr: true, status: true } },
         },
@@ -55,11 +55,10 @@ export async function GET(request: NextRequest) {
         .reduce((s, w) => s + w.amountPkr, 0)
       return {
         id: p.id,
-        userId: p.userId,
-        name: p.user.name,
-        email: p.user.email,
-        userCreatedAt: p.user.createdAt,
-        userIsBanned: p.user.isBanned,
+        accountId: p.account.id,
+        name: p.account.name,
+        email: p.account.email,
+        accountCreatedAt: p.account.createdAt,
         whatsappNumber: p.whatsappNumber,
         socialPlatforms: p.socialPlatforms,
         socialHandles: p.socialHandles,
