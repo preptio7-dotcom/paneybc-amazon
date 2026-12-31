@@ -2,7 +2,7 @@
   "name": "paneybc-amazon",
   "deploy": {
     "install": "npm ci",
-    "build": "npx -y @aws-amplifygen3/adapter-nextjs@1.1.0",
+    "build": "node scripts/apply-partner-migration.cjs && npx -y @aws-amplifygen3/adapter-nextjs@1.1.0",
     "output_directory": ".amplify"
   }
 }
