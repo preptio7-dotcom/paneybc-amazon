@@ -160,7 +160,7 @@ export function Navigation() {
     <>
       <CommunityAnnouncementBanner />
       <nav
-        className={`sticky top-0 left-0 right-0 z-[1000] h-[72px] flex items-center transition-all duration-300 ease-in-out ${
+        className={`sticky top-0 left-0 right-0 z-[1000] h-[72px] flex items-center text-slate-900 transition-all duration-300 ease-in-out ${
         useFrostedNavbar
           ? 'navbar-frosted border-b border-black/10 shadow-[0_4px_24px_rgba(0,0,0,0.06)]'
           : 'bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-none'
@@ -350,7 +350,7 @@ export function Navigation() {
                 </Button>
               </Link>
               <Link href={loginHref}>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" className="text-slate-700 hover:text-slate-900">
                   Login
                 </Button>
               </Link>
@@ -586,7 +586,7 @@ export function Navigation() {
                     </Button>
                   </Link>
                   <Link href={loginHref} className="w-full" onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full text-slate-700 hover:text-slate-900">
                       Login
                     </Button>
                   </Link>
