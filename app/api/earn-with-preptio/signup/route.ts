@@ -122,6 +122,10 @@ export async function POST(request: NextRequest) {
     })
   } catch (error: any) {
     console.error('Partner signup error:', error)
-    return NextResponse.json({ error: 'Failed to submit partner application' }, { status: 500 })
+    const message =
+      error?.code === 'P2002'
+        ? 'An account with this email or details already exists.'
+        : error?.message || 'Failed to submit partner application'
+    return NextResponse.json({ error: message }, { status: 500 })
   }
 }

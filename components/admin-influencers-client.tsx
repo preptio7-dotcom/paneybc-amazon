@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AdminHeader } from '@/components/admin-header'
 import { useToast } from '@/hooks/use-toast'
 import { AlertCircle, Loader2, Search, Trash2 } from 'lucide-react'
@@ -50,6 +50,8 @@ type ResponseData = {
 
 export function AdminInfluencersClient() {
   const { toast } = useToast()
+  const toastRef = useRef(toast)
+  toastRef.current = toast
   const [data, setData] = useState<ResponseData | null>(null)
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -68,21 +70,21 @@ export function AdminInfluencersClient() {
     try {
       const qs = new URLSearchParams({ page: String(page), status, search })
       const res = await fetch(`/api/admin/influencers?${qs.toString()}`)
-      if (!res.ok) throw new Error('Failed to load influencers')
-      const body: ResponseData = await res.json()
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body.error || 'Failed to load influencers')
       setData(body)
       setRates((prev) => ({
         ...prev,
         discount: body.plan ? String(body.plan.globalDiscountPkr) : prev.discount,
         commission: body.plan ? String(body.plan.globalCommissionPkr) : prev.commission,
-        minWithdrawal: String(body.config.minWithdrawalPkr),
+        minWithdrawal: String(body.config?.minWithdrawalPkr ?? ''),
       }))
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setLoading(false)
     }
-  }, [page, status, search, toast])
+  }, [page, status, search])
 
   useEffect(() => {
     load()
@@ -98,10 +100,10 @@ export function AdminInfluencersClient() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || 'Action failed')
-      toast({ title: 'Success', description: successText })
+      toastRef.current({ title: 'Success', description: successText })
       await load()
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setBusyId(null)
     }
@@ -123,10 +125,10 @@ export function AdminInfluencersClient() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || 'Failed to save rates')
-      toast({ title: 'Saved', description: 'Global rates updated; partners notified via dashboard banner.' })
+      toastRef.current({ title: 'Saved', description: 'Global rates updated; partners notified via dashboard banner.' })
       await load()
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setSavingRates(false)
     }
@@ -144,9 +146,9 @@ export function AdminInfluencersClient() {
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || 'Failed to create announcement')
       setAnnouncement({ title: '', message: '', sendEmail: false })
-      toast({ title: 'Published', description: 'Partner announcement is live.' })
+      toastRef.current({ title: 'Published', description: 'Partner announcement is live.' })
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setSavingAnnouncement(false)
     }
@@ -158,13 +160,13 @@ export function AdminInfluencersClient() {
       const res = await fetch('/api/admin/influencers/inactivity', { method: 'POST' })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || 'Cleanup failed')
-      toast({
+      toastRef.current({
         title: 'Inactivity cleanup complete',
         description: `${body.deactivatedCount} referral code(s) deactivated.`,
       })
       await load()
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setRunningInactivity(false)
     }
@@ -182,7 +184,7 @@ export function AdminInfluencersClient() {
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100">
       <AdminHeader />
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8">
+      <main className="mx-auto max-w-7xl space-y-8 px-4 pb-10 pt-[72px] lg:pt-[84px]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="font-heading text-2xl font-bold md:text-3xl">Earn with Preptio — Influencers</h1>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AdminHeader } from '@/components/admin-header'
 import { useToast } from '@/hooks/use-toast'
 import { Loader2 } from 'lucide-react'
@@ -67,6 +67,8 @@ function fmtDate(value: string) {
 
 export function AdminReferralsPayoutsClient() {
   const { toast } = useToast()
+  const toastRef = useRef(toast)
+  toastRef.current = toast
   const [data, setData] = useState<PayoutsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -77,14 +79,15 @@ export function AdminReferralsPayoutsClient() {
     setLoading(true)
     try {
       const res = await fetch('/api/admin/referrals-payouts')
-      if (!res.ok) throw new Error('Failed to load payouts')
-      setData(await res.json())
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(body.error || 'Failed to load payouts')
+      setData(body)
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [])
 
   useEffect(() => {
     load()
@@ -100,13 +103,13 @@ export function AdminReferralsPayoutsClient() {
       })
       const body = await res.json()
       if (!res.ok) throw new Error(body.error || 'Action failed')
-      toast({
+      toastRef.current({
         title: action === 'mark_paid' ? 'Marked as paid' : 'Rejected',
         description: action === 'reject' ? 'Funds returned to Available Balance.' : 'Partner notified.',
       })
       await load()
     } catch (err: any) {
-      toast({ title: 'Error', description: err.message, variant: 'destructive' })
+      toastRef.current({ title: 'Error', description: err.message, variant: 'destructive' })
     } finally {
       setBusyId(null)
     }
@@ -115,7 +118,7 @@ export function AdminReferralsPayoutsClient() {
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100">
       <AdminHeader />
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8">
+      <main className="mx-auto max-w-7xl space-y-8 px-4 pb-10 pt-[72px] lg:pt-[84px]">
         <div>
           <h1 className="font-heading text-2xl font-bold md:text-3xl">Referrals & Payouts</h1>
           <p className="mt-1 text-sm text-slate-400">

@@ -242,13 +242,18 @@ export function PartnerSignupClient() {
           </div>
         )}
 
+        {!form.agreementAccepted && (
+          <p className="text-xs text-amber-200/90">
+            Accept the Partner Agreement above to enable submission.
+          </p>
+        )}
         <button
           type="submit"
           disabled={submitting || !form.agreementAccepted}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-green px-6 py-3.5 text-sm font-bold text-[#052e16] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          Submit Partner Application
+          {submitting ? 'Submitting application…' : 'Submit Partner Application'}
         </button>
       </form>
     </div>
