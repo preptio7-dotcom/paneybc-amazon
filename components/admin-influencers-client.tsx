@@ -3,14 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AdminHeader } from '@/components/admin-header'
 import { useToast } from '@/hooks/use-toast'
-import { AlertCircle, Loader2, Search, Trash2 } from 'lucide-react'
+import { AlertCircle, Loader2, Search, Trash2, X, Eye } from 'lucide-react'
 
 type Influencer = {
   id: string
-  accountId: string
   name: string
   email: string
-  accountCreatedAt: string
+  userCreatedAt: string
   whatsappNumber: string
   socialPlatforms: string[]
   socialHandles: unknown
@@ -20,9 +19,6 @@ type Influencer = {
   accountTitle: string
   accountNumberOrId: string
   emailVerifiedAt: string | null
-  agreementAcceptedAt: string
-  lastConversionAt: string | null
-  createdAt: string
   conversionCount: number
   forfeitedBalancePkr: number
   financials: {
@@ -31,45 +27,6 @@ type Influencer = {
     withdrawalPendingPkr: number
     availableBalancePkr: number
   }
-}
-
-const STATUS_LABELS: Record<Influencer['status'], string> = {
-  pending_verification: 'Unverified',
-  pending_approval: 'Pending approval',
-  active: 'Active / Approved',
-  banned: 'Banned',
-}
-
-function formatDateTime(value: string | null | undefined) {
-  if (!value) return 'Not recorded'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return 'Not recorded'
-  return date.toLocaleString('en-PK', {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
-function formatHandles(value: unknown) {
-  if (value == null || value === '') return '—'
-  if (typeof value === 'string') return value
-  try {
-    return JSON.stringify(value)
-  } catch {
-    return String(value)
-  }
-}
-
-function DetailField({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5">
-      <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-slate-100">{value}</dd>
-    </div>
-  )
 }
 
 type Plan = {
@@ -108,15 +65,6 @@ export function AdminInfluencersClient() {
   const [savingAnnouncement, setSavingAnnouncement] = useState(false)
   const [runningInactivity, setRunningInactivity] = useState(false)
   const [selected, setSelected] = useState<Influencer | null>(null)
-
-  useEffect(() => {
-    if (!selected) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelected(null)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [selected])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -401,15 +349,18 @@ export function AdminInfluencersClient() {
           ) : (
             <div className="mt-5 space-y-3">
               {data.influencers.map((p) => (
-                <div
-                  key={p.id}
-                  onClick={() => setSelected(p)}
-                  className="cursor-pointer rounded-xl border border-white/10 bg-[#0b1120] p-4 transition hover:border-emerald-400/30 hover:bg-white/[0.02]"
-                >
+                <div key={p.id} className="rounded-xl border border-white/10 bg-[#0b1120] p-4">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{p.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setSelected(p)}
+                          className="font-bold text-left hover:text-primary-green hover:underline"
+                          title="Open full influencer details"
+                        >
+                          {p.name}
+                        </button>
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusBadge(p.status)}`}>
                           {p.status.replace('_', ' ')}
                         </span>
@@ -434,16 +385,13 @@ export function AdminInfluencersClient() {
                       </p>
                     </div>
 
-                    <div
-                      className="flex flex-wrap items-center gap-2"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setSelected(p)}
-                        className="rounded-lg border border-emerald-400/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/10"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/5"
                       >
-                        Review details
+                        <Eye size={13} /> Review
                       </button>
                       {(p.status === 'pending_approval' || p.status === 'pending_verification') && (
                         <button
@@ -528,143 +476,113 @@ export function AdminInfluencersClient() {
           )}
         </section>
 
+        {selected && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setSelected(null)}>
+            <div
+              className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/10 bg-[#0f172a] p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Influencer review</p>
+                  <h2 className="mt-1 text-xl font-bold text-white">{selected.name}</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusBadge(selected.status)}`}>
+                      {selected.status.replace('_', ' ')}
+                    </span>
+                    {selected.referralCode && (
+                      <code className="rounded bg-emerald-500/10 px-2 py-0.5 text-xs text-primary-green">{selected.referralCode}</code>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="rounded-lg border border-white/10 p-2 text-slate-400 hover:bg-white/5 hover:text-white"
+                  aria-label="Close"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {[
+                  ['Full name', selected.name],
+                  ['Email', selected.email],
+                  ['WhatsApp number', selected.whatsappNumber],
+                  ['Status', selected.status.replace(/_/g, ' ')],
+                  ['Email verified at', selected.emailVerifiedAt ? new Date(selected.emailVerifiedAt).toLocaleString() : 'Not verified'],
+                  ['Account created at', selected.userCreatedAt ? new Date(selected.userCreatedAt).toLocaleString() : '—'],
+                  ['Referral code', selected.referralCode || 'Not assigned'],
+                  ['Social platforms', (Array.isArray(selected.socialPlatforms) ? selected.socialPlatforms : []).join(', ') || '—'],
+                  ['Social handles / links', typeof selected.socialHandles === 'string' ? selected.socialHandles : (selected.socialHandles ? JSON.stringify(selected.socialHandles) : '—')],
+                  ['Payment method', selected.paymentMethod || '—'],
+                  ['Account title', selected.accountTitle || '—'],
+                  ['Account number / IBAN', selected.accountNumberOrId || '—'],
+                  ['Total conversions', String(selected.conversionCount ?? 0)],
+                  ['Total earned (PKR)', `PKR ${Number(selected.financials?.totalEarnedPkr || 0).toLocaleString()}`],
+                  ['Available balance (PKR)', `PKR ${Number(selected.financials?.availableBalancePkr || 0).toLocaleString()}`],
+                  ['Withdrawn (PKR)', `PKR ${Number(selected.financials?.totalWithdrawnPkr || 0).toLocaleString()}`],
+                  ['Pending withdrawals (PKR)', `PKR ${Number(selected.financials?.withdrawalPendingPkr || 0).toLocaleString()}`],
+                  ['Forfeited balance (PKR)', `PKR ${Number(selected.forfeitedBalancePkr || 0).toLocaleString()}`],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+                    <p className="mt-1 break-words text-sm text-slate-100">{value}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+                {(selected.status === 'pending_approval' || selected.status === 'pending_verification') && (
+                  <button
+                    disabled={busyId === selected.id}
+                    onClick={async () => { await updateInfluencer(selected.id, { action: 'authorize' }, `${selected.name} authorized`); setSelected(null) }}
+                    className="rounded-lg bg-primary-green px-4 py-2 text-xs font-bold text-[#052e16] disabled:opacity-50"
+                  >
+                    Authorize
+                  </button>
+                )}
+                {selected.status === 'active' && (
+                  <button
+                    disabled={busyId === selected.id}
+                    onClick={async () => {
+                      if (!window.confirm(`Ban ${selected.name}? Their code will be disabled and available balance forfeited.`)) return
+                      await updateInfluencer(selected.id, { action: 'ban' }, `${selected.name} banned`)
+                      setSelected(null)
+                    }}
+                    className="rounded-lg border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-300 disabled:opacity-50"
+                  >
+                    Ban influencer
+                  </button>
+                )}
+                <button
+                  disabled={busyId === selected.id}
+                  onClick={async () => {
+                    if (!window.confirm(`Permanently delete ${selected.name}?`)) return
+                    await updateInfluencer(selected.id, { action: 'delete' }, 'Influencer deleted')
+                    setSelected(null)
+                  }}
+                  className="rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-red-300 disabled:opacity-50"
+                >
+                  Delete influencer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="ml-auto rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <p className="flex items-center gap-2 text-xs text-slate-500">
           <AlertCircle size={14} /> Rate changes and bans never rewrite historical referral transactions.
         </p>
       </main>
-
-      {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Influencer details: ${selected.name}`}
-          onClick={() => setSelected(null)}
-        >
-          <div
-            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/15 bg-[#0b1120] p-5 shadow-2xl sm:p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-primary-green">
-                  Partner application review
-                </p>
-                <h2 className="mt-1 text-xl font-bold text-white">{selected.name}</h2>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusBadge(selected.status)}`}>
-                    {STATUS_LABELS[selected.status]}
-                  </span>
-                  {selected.referralCode ? (
-                    <code className="rounded bg-emerald-500/10 px-2 py-0.5 text-xs text-primary-green">
-                      Code: {selected.referralCode}
-                    </code>
-                  ) : (
-                    <span className="text-xs text-slate-500">No referral code assigned</span>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                aria-label="Close details"
-                className="rounded-lg border border-white/15 px-2.5 py-1 text-lg leading-none text-slate-400 hover:bg-white/5 hover:text-white"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-6">
-              <section>
-                <h3 className="text-sm font-bold text-slate-200">Partner account</h3>
-                <dl className="mt-2 grid gap-3 sm:grid-cols-2">
-                  <DetailField label="Full name / username" value={selected.name} />
-                  <DetailField label="Partner email" value={selected.email} />
-                  <DetailField label="WhatsApp number" value={selected.whatsappNumber} />
-                  <DetailField label="Partner account created" value={formatDateTime(selected.accountCreatedAt)} />
-                  <DetailField
-                    label="Email verification"
-                    value={
-                      selected.emailVerifiedAt
-                        ? `Verified · ${formatDateTime(selected.emailVerifiedAt)}`
-                        : 'Not verified'
-                    }
-                  />
-                  <DetailField
-                    label="Agreement accepted"
-                    value={formatDateTime(selected.agreementAcceptedAt)}
-                  />
-                  <DetailField label="Application submitted" value={formatDateTime(selected.createdAt)} />
-                  <DetailField label="Status" value={STATUS_LABELS[selected.status]} />
-                  <DetailField label="Account ID" value={<span className="font-mono text-xs">{selected.accountId}</span>} />
-                  <DetailField label="Profile ID" value={<span className="font-mono text-xs">{selected.id}</span>} />
-                </dl>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-bold text-slate-200">Social reach</h3>
-                <dl className="mt-2 grid gap-3 sm:grid-cols-2">
-                  <DetailField
-                    label="Platforms"
-                    value={
-                      Array.isArray(selected.socialPlatforms) && selected.socialPlatforms.length
-                        ? selected.socialPlatforms.join(', ')
-                        : '—'
-                    }
-                  />
-                  <DetailField label="Handles / profile links" value={formatHandles(selected.socialHandles)} />
-                </dl>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-bold text-slate-200">Payout details</h3>
-                <dl className="mt-2 grid gap-3 sm:grid-cols-3">
-                  <DetailField label="Payment method" value={selected.paymentMethod} />
-                  <DetailField label="Account title" value={selected.accountTitle} />
-                  <DetailField label="Account number / IBAN / wallet" value={selected.accountNumberOrId} />
-                </dl>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-bold text-slate-200">Referral performance</h3>
-                <dl className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <DetailField label="Referral code" value={selected.referralCode || 'Not assigned'} />
-                  <DetailField label="Verified conversions" value={selected.conversionCount.toLocaleString()} />
-                  <DetailField label="Last conversion" value={formatDateTime(selected.lastConversionAt)} />
-                  <DetailField label="Forfeited balance" value={`PKR ${selected.forfeitedBalancePkr.toLocaleString()}`} />
-                </dl>
-              </section>
-
-              <section>
-                <h3 className="text-sm font-bold text-slate-200">Financials</h3>
-                <dl className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <DetailField label="Total earned" value={`PKR ${selected.financials.totalEarnedPkr.toLocaleString()}`} />
-                  <DetailField label="Total withdrawn" value={`PKR ${selected.financials.totalWithdrawnPkr.toLocaleString()}`} />
-                  <DetailField label="Withdrawal pending" value={`PKR ${selected.financials.withdrawalPendingPkr.toLocaleString()}`} />
-                  <DetailField
-                    label="Available balance"
-                    value={
-                      <span className="font-semibold text-primary-green">
-                        PKR {selected.financials.availableBalancePkr.toLocaleString()}
-                      </span>
-                    }
-                  />
-                </dl>
-              </section>
-            </div>
-
-            <div className="mt-6 flex justify-end border-t border-white/10 pt-4">
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="rounded-lg bg-primary-green px-4 py-2 text-sm font-bold text-[#052e16]"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

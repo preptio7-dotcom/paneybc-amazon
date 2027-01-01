@@ -79,20 +79,7 @@ export async function GET(request: NextRequest) {
       ]
     }
     if (admin.role === 'super_admin') {
-      if (role && role !== 'all') {
-        if (role === 'influencer') {
-          return NextResponse.json({
-            users: [],
-            total: 0,
-            currentPage: 1,
-            pageSize,
-            totalPages: 1,
-          })
-        }
-        where.role = role
-      } else {
-        where.role = { not: 'influencer' }
-      }
+      if (role && role !== 'all') where.role = role
     } else {
       where.role = 'student'
       if (role && role !== 'student') {

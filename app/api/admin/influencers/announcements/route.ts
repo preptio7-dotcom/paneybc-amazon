@@ -38,13 +38,13 @@ export async function POST(request: NextRequest) {
     if (body.sendEmail === true) {
       const partners = await prisma.influencerProfile.findMany({
         where: { status: 'active' },
-        include: { account: { select: { name: true, email: true } } },
+        include: { user: { select: { name: true, email: true } } },
       })
       const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
       for (const partner of partners) {
         await sendPartnerBroadcastEmail({
-          email: partner.account.email,
-          name: partner.account.name,
+          email: partner.user.email,
+          name: partner.user.name,
           title,
           message,
           dashboardUrl: `${baseUrl}/earn-with-preptio/dashboard`,

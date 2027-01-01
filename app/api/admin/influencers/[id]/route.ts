@@ -24,7 +24,7 @@ export async function PATCH(request: NextRequest, context: Params) {
 
     const profile = await prisma.influencerProfile.findUnique({
       where: { id },
-      include: { account: { select: { id: true, name: true, email: true } } },
+      include: { user: { select: { id: true, name: true, email: true } } },
     })
     if (!profile) {
       return NextResponse.json({ error: 'Influencer not found' }, { status: 404 })
@@ -40,7 +40,7 @@ export async function PATCH(request: NextRequest, context: Params) {
       let code = profile.referralCode
       if (!code) {
         for (let attempt = 0; attempt < 8; attempt++) {
-          const candidate = generateReferralCode(profile.account.name)
+          const candidate = generateReferralCode(profile.user.name)
           const exists = await prisma.influencerProfile.findUnique({ where: { referralCode: candidate }, select: { id: true } })
           if (!exists) {
             code = candidate
@@ -74,15 +74,14 @@ export async function PATCH(request: NextRequest, context: Params) {
       updateData = { referralCode: code }
       auditAction = 'partner_assign_code'
     } else if (action === 'delete') {
-      // Deleting the separate partner login account cascades to its profile.
-      await prisma.influencerAccount.delete({ where: { id: profile.influencerId } })
+      await prisma.user.delete({ where: { id: profile.userId } })
       invalidatePartnerCache()
       await createAdminAuditLog({
         actor: admin,
         action: 'partner_delete',
         targetType: 'InfluencerProfile',
         targetId: id,
-        metadata: { email: profile.account.email },
+        metadata: { email: profile.user.email },
       })
       return NextResponse.json({ success: true, message: 'Influencer deleted' })
     } else {
@@ -99,8 +98,8 @@ export async function PATCH(request: NextRequest, context: Params) {
       try {
         const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
         await sendPartnerApprovalEmail({
-          email: profile.account.email,
-          name: profile.account.name,
+          email: profile.user.email,
+          name: profile.user.name,
           referralCode: updated.referralCode || '',
           dashboardUrl: `${baseUrl}/earn-with-preptio/dashboard`,
         })

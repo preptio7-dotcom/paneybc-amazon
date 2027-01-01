@@ -19,14 +19,14 @@ export async function GET(request: NextRequest) {
           commissionEarnedPkr: true,
           createdAt: true,
           student: { select: { name: true, email: true, createdAt: true } },
-          influencer: { select: { id: true, referralCode: true, account: { select: { name: true, email: true } } } },
+          influencer: { select: { id: true, referralCode: true, user: { select: { name: true, email: true } } } },
           plan: { select: { name: true } },
         },
       }),
       prisma.influencerProfile.findMany({
         orderBy: { createdAt: 'desc' },
         include: {
-          account: { select: { name: true, email: true } },
+          user: { select: { name: true, email: true } },
           referralTransactions: { select: { commissionEarnedPkr: true } },
           withdrawalRequests: { select: { amountPkr: true, status: true } },
         },
@@ -38,8 +38,7 @@ export async function GET(request: NextRequest) {
           influencer: {
             select: {
               referralCode: true,
-              status: true,
-              account: { select: { name: true, email: true } },
+              user: { select: { name: true, email: true, isBanned: true } },
             },
           },
         },
@@ -53,8 +52,8 @@ export async function GET(request: NextRequest) {
       const pendingPkr = p.withdrawalRequests.filter((w) => w.status === 'pending').reduce((s, w) => s + w.amountPkr, 0)
       return {
         influencerId: p.id,
-        name: p.account.name,
-        email: p.account.email,
+        name: p.user.name,
+        email: p.user.email,
         status: p.status,
         referralCode: p.referralCode,
         totalEarnedPkr,
@@ -82,8 +81,8 @@ export async function GET(request: NextRequest) {
         studentEmail: t.student.email,
         studentJoinedAt: t.student.createdAt,
         convertedAt: t.createdAt,
-        influencerName: t.influencer.account.name,
-        influencerEmail: t.influencer.account.email,
+        influencerName: t.influencer.user.name,
+        influencerEmail: t.influencer.user.email,
         referralCode: t.influencer.referralCode,
         planName: t.plan.name,
         discountAppliedPkr: t.discountAppliedPkr,
@@ -93,9 +92,9 @@ export async function GET(request: NextRequest) {
       payoutQueue: withdrawals.map((w) => ({
         id: w.id,
         influencerId: w.influencerId,
-        influencerName: w.influencer.account.name,
-        influencerEmail: w.influencer.account.email,
-        influencerIsBanned: w.influencer.status === 'banned',
+        influencerName: w.influencer.user.name,
+        influencerEmail: w.influencer.user.email,
+        influencerIsBanned: w.influencer.user.isBanned,
         amountPkr: w.amountPkr,
         paymentMethodSnapshot: w.paymentMethodSnapshot,
         accountSnapshot: w.accountSnapshot,

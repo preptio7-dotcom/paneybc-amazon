@@ -223,16 +223,6 @@ export async function POST(request: NextRequest) {
     if (existingUser) {
       return NextResponse.json({ error: 'User already exists' }, { status: 409 })
     }
-    const existingPartner = await prisma.influencerAccount.findUnique({
-      where: { email: normalizedEmail },
-      select: { id: true },
-    })
-    if (existingPartner) {
-      return NextResponse.json(
-        { error: 'This email is registered as a partner account. Use a different email for a student account.' },
-        { status: 409 }
-      )
-    }
 
     const duplicateWhere: any[] = [{ email: normalizedEmail }]
     if (normalizedPhone) duplicateWhere.push({ phone: normalizedPhone })

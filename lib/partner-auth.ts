@@ -19,26 +19,27 @@ export async function getPartnerSession(request: NextRequest): Promise<PartnerSe
   const decoded = getCurrentUser(request)
   if (!decoded || decoded.role !== 'influencer') return null
 
-  const account = await prisma.influencerAccount.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: decoded.userId },
     select: {
       id: true,
       email: true,
       name: true,
-      profile: {
+      isBanned: true,
+      influencerProfile: {
         select: { id: true, status: true, referralCode: true },
       },
     },
   })
-  if (!account || !account.profile) return null
+  if (!user || user.isBanned || !user.influencerProfile) return null
 
   return {
-    userId: account.id,
-    email: account.email,
-    name: account.name,
-    profileId: account.profile.id,
-    status: account.profile.status,
-    referralCode: account.profile.referralCode,
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    profileId: user.influencerProfile.id,
+    status: user.influencerProfile.status,
+    referralCode: user.influencerProfile.referralCode,
   }
 }
 

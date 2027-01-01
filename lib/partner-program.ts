@@ -74,9 +74,9 @@ export async function findActiveInfluencerByCode(rawCode: string) {
   if (!code) return null
   const profile = await prisma.influencerProfile.findUnique({
     where: { referralCode: code },
-    include: { account: { select: { id: true, name: true, email: true } } },
+    include: { user: { select: { id: true, name: true, email: true, isBanned: true } } },
   })
-  if (!profile || profile.status !== 'active') return null
+  if (!profile || profile.status !== 'active' || profile.user.isBanned) return null
   return profile
 }
 

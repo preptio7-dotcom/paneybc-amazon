@@ -28,7 +28,6 @@ export async function GET(request: NextRequest) {
         }),
         prisma.user.count({
           where: {
-            role: { not: 'influencer' },
             createdAt: {
               gte: startOfToday,
             },

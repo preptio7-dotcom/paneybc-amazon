@@ -14,35 +14,6 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    if (decodedUser.role === 'influencer') {
-      const account = await prisma.influencerAccount.findUnique({
-        where: { id: decodedUser.userId },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          profile: { select: { status: true } },
-        },
-      })
-      if (!account) {
-        return NextResponse.json({ error: 'User not found' }, { status: 404 })
-      }
-      return NextResponse.json({
-        message: 'User retrieved successfully',
-        user: {
-          id: account.id,
-          email: account.email,
-          name: account.name,
-          avatar: '/avatars/boy_1.png',
-          role: 'influencer',
-          studentRole: null,
-          influencerStatus: account.profile?.status ?? null,
-          popupDismissed: true,
-          org: null,
-        },
-      })
-    }
-
     const user = await prisma.user.findUnique({ where: { id: decodedUser.userId } })
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -62,6 +33,9 @@ export async function GET(request: NextRequest) {
     const resolvedAvatar = await resolveAvatarForUser(user)
 
     const orgMembership = await getOrgAdminMembership(user.id)
+    const influencerProfile = user.role === 'influencer'
+      ? await prisma.influencerProfile.findUnique({ where: { userId: user.id }, select: { status: true } })
+      : null
 
     return NextResponse.json(
       {
@@ -74,7 +48,7 @@ export async function GET(request: NextRequest) {
           avatar: resolvedAvatar.avatar,
           role: user.role,
           studentRole: user.studentRole,
-          influencerStatus: null,
+          influencerStatus: influencerProfile?.status ?? null,
           popupDismissed: user.popupDismissed,
           org: toPublicOrgSummary(orgMembership),
         },

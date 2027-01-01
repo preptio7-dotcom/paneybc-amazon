@@ -327,6 +327,7 @@ model User {
   orgMemberships       OrganizationMembership[]
   userAccess UserAccess?
   payments Payment[]
+  influencerProfile InfluencerProfile?
   referredTransaction ReferralTransaction? @relation("StudentReferralTransaction")
 }
 
@@ -1569,24 +1570,9 @@ model ProgramConfig {
   @@map("program_config")
 }
 
-/// Partner/influencer login account. Deliberately separate from `User` so partner
-/// signups never create a student account or inherit any student/paywall bypass.
-model InfluencerAccount {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  password  String
-  name      String
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  profile InfluencerProfile?
-
-  @@map("influencer_accounts")
-}
-
 model InfluencerProfile {
   id                  String           @id @default(cuid())
-  influencerId        String           @unique @map("influencer_id")
+  userId              String           @unique @map("user_id")
   whatsappNumber      String           @map("whatsapp_number")
   socialPlatforms     Json             @map("social_platforms")
   socialHandles       Json?            @map("social_handles")
@@ -1604,7 +1590,7 @@ model InfluencerProfile {
   createdAt           DateTime         @default(now()) @map("created_at")
   updatedAt           DateTime         @updatedAt @map("updated_at")
 
-  account              InfluencerAccount     @relation(fields: [influencerId], references: [id], onDelete: Cascade)
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   referralTransactions ReferralTransaction[]
   subscriptionRequests SubscriptionRequest[]
   withdrawalRequests   WithdrawalRequest[]
