@@ -53,13 +53,14 @@ export async function GET(request: NextRequest) {
       const withdrawalPendingPkr = p.withdrawalRequests
         .filter((w) => w.status === 'pending')
         .reduce((s, w) => s + w.amountPkr, 0)
+      const user = p.user
       return {
         id: p.id,
         userId: p.userId,
-        name: p.user.name,
-        email: p.user.email,
-        userCreatedAt: p.user.createdAt,
-        userIsBanned: p.user.isBanned,
+        name: user?.name ?? '(missing user)',
+        email: user?.email ?? '(missing email)',
+        userCreatedAt: user?.createdAt ?? p.createdAt,
+        userIsBanned: user?.isBanned ?? false,
         whatsappNumber: p.whatsappNumber,
         socialPlatforms: p.socialPlatforms,
         socialHandles: p.socialHandles,

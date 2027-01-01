@@ -50,10 +50,11 @@ export async function GET(request: NextRequest) {
       const totalEarnedPkr = p.referralTransactions.reduce((s, t) => s + t.commissionEarnedPkr, 0)
       const paidPkr = p.withdrawalRequests.filter((w) => w.status === 'paid').reduce((s, w) => s + w.amountPkr, 0)
       const pendingPkr = p.withdrawalRequests.filter((w) => w.status === 'pending').reduce((s, w) => s + w.amountPkr, 0)
+      const user = p.user
       return {
         influencerId: p.id,
-        name: p.user.name,
-        email: p.user.email,
+        name: user?.name ?? '(missing user)',
+        email: user?.email ?? '(missing email)',
         status: p.status,
         referralCode: p.referralCode,
         totalEarnedPkr,
@@ -77,14 +78,14 @@ export async function GET(request: NextRequest) {
       summary,
       referrals: transactions.map((t) => ({
         id: t.id,
-        studentName: t.student.name,
-        studentEmail: t.student.email,
-        studentJoinedAt: t.student.createdAt,
+        studentName: t.student?.name ?? '(unknown)',
+        studentEmail: t.student?.email ?? '',
+        studentJoinedAt: t.student?.createdAt ?? t.createdAt,
         convertedAt: t.createdAt,
-        influencerName: t.influencer.user.name,
-        influencerEmail: t.influencer.user.email,
-        referralCode: t.influencer.referralCode,
-        planName: t.plan.name,
+        influencerName: t.influencer?.user?.name ?? '(missing user)',
+        influencerEmail: t.influencer?.user?.email ?? '',
+        referralCode: t.influencer?.referralCode ?? null,
+        planName: t.plan?.name ?? 'Plan',
         discountAppliedPkr: t.discountAppliedPkr,
         commissionEarnedPkr: t.commissionEarnedPkr,
       })),
@@ -92,9 +93,9 @@ export async function GET(request: NextRequest) {
       payoutQueue: withdrawals.map((w) => ({
         id: w.id,
         influencerId: w.influencerId,
-        influencerName: w.influencer.user.name,
-        influencerEmail: w.influencer.user.email,
-        influencerIsBanned: w.influencer.user.isBanned,
+        influencerName: w.influencer?.user?.name ?? '(missing user)',
+        influencerEmail: w.influencer?.user?.email ?? '',
+        influencerIsBanned: w.influencer?.user?.isBanned ?? false,
         amountPkr: w.amountPkr,
         paymentMethodSnapshot: w.paymentMethodSnapshot,
         accountSnapshot: w.accountSnapshot,
