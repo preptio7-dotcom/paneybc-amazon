@@ -52,7 +52,9 @@ export async function POST(request: NextRequest) {
     })
 
     try {
-      const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
+      const requestOrigin = new URL(request.url).origin.replace(/\/$/, '')
+      const envBase = (process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '')
+      const baseUrl = requestOrigin || envBase
       const adminUsers = await prisma.user.findMany({
         where: { role: { in: ['admin', 'super_admin'] } },
         select: { email: true },
