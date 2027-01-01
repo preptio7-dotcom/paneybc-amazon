@@ -1,5 +1,6 @@
 export const runtime = 'nodejs'
 import { NextRequest, NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { getCurrentUser } from '@/lib/auth'
 import { createAdminAuditLog } from '@/lib/admin-audit'
@@ -113,7 +114,6 @@ export async function GET(request: NextRequest) {
         name: true,
         email: true,
         role: true,
-        studentRole: true,
         degree: true,
         level: true,
         institute: true,
@@ -127,6 +127,14 @@ export async function GET(request: NextRequest) {
     })
 
     const userIds = users.map((u) => u.id)
+    // Read studentRole as text: legacy rows (e.g. removed 'ambassador' value)
+    // would otherwise cause Prisma enum deserialization (P2023) and break the list.
+    const legacyRoles = userIds.length
+      ? await prisma.$queryRaw<Array<{ id: string; studentRole: string | null }>>(
+          Prisma.sql`SELECT "id", "studentRole"::text AS "studentRole" FROM "User" WHERE "id" IN (${Prisma.join(userIds)})`
+        )
+      : []
+    const roleMap = new Map(legacyRoles.map((r) => [r.id, r.studentRole]))
     const accessRows = await prisma.userAccess.findMany({ where: { userId: { in: userIds } } })
     const accessMap = new Map(accessRows.map((a) => [a.userId, a]))
     const now = new Date()
@@ -136,8 +144,13 @@ export async function GET(request: NextRequest) {
         ar ? { status: ar.status as any, paidUntil: ar.paidUntil, grandfatheredUntil: ar.grandfatheredUntil } : null,
         now
       )
+      const rawStudentRole = roleMap.get(u.id)
+      const studentRole = rawStudentRole && ['user', 'paid', 'unpaid'].includes(rawStudentRole)
+        ? rawStudentRole
+        : 'unpaid'
       return {
         ...u,
+        studentRole,
         accessStatus: ar?.status ?? 'pending_payment',
         paidUntil: ar?.paidUntil ?? null,
         grandfatheredUntil: ar?.grandfatheredUntil ?? null,
@@ -171,9 +184,36 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'You cannot change your own status' }, { status: 400 })
     }
 
-    const target = await prisma.user.findUnique({ where: { id: userId } })
-    if (!target) {
+    const targetBase = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        isBanned: true,
+        name: true,
+        degree: true,
+        level: true,
+        institute: true,
+        city: true,
+        studentId: true,
+        phone: true,
+        instituteRating: true,
+        createdAt: true,
+      },
+    })
+    if (!targetBase) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    }
+    const targetRoleRows = await prisma.$queryRaw<Array<{ studentRole: string | null }>>(
+      Prisma.sql`SELECT "studentRole"::text AS "studentRole" FROM "User" WHERE "id" = ${userId} LIMIT 1`
+    )
+    const rawTargetStudentRole = targetRoleRows[0]?.studentRole ?? null
+    const target = {
+      ...targetBase,
+      studentRole: rawTargetStudentRole && ['user', 'paid', 'unpaid'].includes(rawTargetStudentRole)
+        ? rawTargetStudentRole
+        : 'unpaid',
     }
 
     if (admin.role === 'admin' && target.role !== 'student') {
@@ -333,9 +373,36 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'You cannot delete your own account' }, { status: 400 })
     }
 
-    const target = await prisma.user.findUnique({ where: { id: userId } })
-    if (!target) {
+    const targetBase = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        isBanned: true,
+        name: true,
+        degree: true,
+        level: true,
+        institute: true,
+        city: true,
+        studentId: true,
+        phone: true,
+        instituteRating: true,
+        createdAt: true,
+      },
+    })
+    if (!targetBase) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
+    }
+    const targetRoleRows = await prisma.$queryRaw<Array<{ studentRole: string | null }>>(
+      Prisma.sql`SELECT "studentRole"::text AS "studentRole" FROM "User" WHERE "id" = ${userId} LIMIT 1`
+    )
+    const rawTargetStudentRole = targetRoleRows[0]?.studentRole ?? null
+    const target = {
+      ...targetBase,
+      studentRole: rawTargetStudentRole && ['user', 'paid', 'unpaid'].includes(rawTargetStudentRole)
+        ? rawTargetStudentRole
+        : 'unpaid',
     }
     if (admin.role === 'admin' && target.role !== 'student') {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
