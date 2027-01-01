@@ -13,6 +13,12 @@ import Link from 'next/link'
 import { useSubscriptionStatus } from '@/hooks/use-subscription-status'
 import { DEFAULT_ONETIME_PRICE_PKR } from '@/lib/copy'
 
+type AppliedReferral = {
+  code: string
+  discountPkr: number
+  studentPricePkr: number
+}
+
 export function SubscriptionPopup() {
   const pathname = usePathname()
   const { user, loading } = useAuth()
@@ -20,6 +26,10 @@ export function SubscriptionPopup() {
   const [isOpen, setIsOpen] = useState(false)
   const [hasChecked24h, setHasChecked24h] = useState(false)
   const [prices, setPrices] = useState({ onetimePkr: DEFAULT_ONETIME_PRICE_PKR })
+  const [referralCode, setReferralCode] = useState('')
+  const [appliedReferral, setAppliedReferral] = useState<AppliedReferral | null>(null)
+  const [referralError, setReferralError] = useState('')
+  const [checkingReferral, setCheckingReferral] = useState(false)
 
   // Price comes from the admin paywall settings (same source as /pricing)
   useEffect(() => {
@@ -71,6 +81,36 @@ export function SubscriptionPopup() {
     }
   }, [user, loading, isSubscribed, hasChecked24h])
 
+  const applyReferralCode = async () => {
+    const code = referralCode.trim().toUpperCase()
+    if (!code) {
+      setAppliedReferral(null)
+      setReferralError('')
+      return
+    }
+    setCheckingReferral(true)
+    setReferralError('')
+    try {
+      const res = await fetch(`/api/earn-with-preptio/validate-code?code=${encodeURIComponent(code)}`)
+      const data = await res.json()
+      if (!res.ok || !data.valid) {
+        setAppliedReferral(null)
+        setReferralError(data.error || 'Invalid or inactive referral code')
+        return
+      }
+      setAppliedReferral({
+        code: data.code,
+        discountPkr: Number(data.discountPkr) || 0,
+        studentPricePkr: Number(data.studentPricePkr) || prices.onetimePkr,
+      })
+    } catch {
+      setAppliedReferral(null)
+      setReferralError('Could not validate referral code')
+    } finally {
+      setCheckingReferral(false)
+    }
+  }
+
   const handleClose = () => {
     setIsOpen(false)
     localStorage.setItem('subscription_popup_last_dismiss', new Date().toISOString())
@@ -86,6 +126,11 @@ export function SubscriptionPopup() {
   if (!user || user.role !== 'student') {
     return null
   }
+
+  const effectivePrice = appliedReferral ? Math.min(prices.onetimePkr, appliedReferral.studentPricePkr) : prices.onetimePkr
+  const buyHref = appliedReferral
+    ? `/buy-subscription?plan=lifetime&ref=${encodeURIComponent(appliedReferral.code)}`
+    : '/buy-subscription'
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -109,47 +154,89 @@ export function SubscriptionPopup() {
           {/* Content */}
           <div className="px-6 py-6 space-y-6">
             {/* One-time plan */}
-            <Link href="/buy-subscription" className="block">
-              <div className="relative p-5 border-2 border-emerald-500 rounded-xl bg-gradient-to-br from-emerald-50 to-transparent hover:shadow-lg transition-all cursor-pointer group">
-                <div className="absolute -top-3 right-4 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                  <Zap className="w-3 h-3" />
-                  One-time
+            <div className="relative p-5 border-2 border-emerald-500 rounded-xl bg-gradient-to-br from-emerald-50 to-transparent hover:shadow-lg transition-all">
+              <div className="absolute -top-3 right-4 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                <Zap className="w-3 h-3" />
+                One-time
+              </div>
+
+              <div className="space-y-3 pt-1">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">Full Access</h3>
+                  <p className="text-xs text-gray-600">Lifetime access to every practice test</p>
                 </div>
 
-                <div className="space-y-3 pt-1">
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">Full Access</h3>
-                    <p className="text-xs text-gray-600">Lifetime access to every practice test</p>
+                <div className="border-t border-emerald-200 pt-3">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-3xl font-bold text-emerald-600">PKR {effectivePrice.toLocaleString()}</span>
+                    {appliedReferral && effectivePrice < prices.onetimePkr && (
+                      <span className="text-sm text-gray-400 line-through">PKR {prices.onetimePkr.toLocaleString()}</span>
+                    )}
+                    <span className="text-xs text-gray-600">one-time</span>
                   </div>
+                  {appliedReferral && effectivePrice < prices.onetimePkr && (
+                    <p className="mt-1 text-xs font-semibold text-emerald-700">
+                      Referral discount applied (PKR {(prices.onetimePkr - effectivePrice).toLocaleString()} off)
+                    </p>
+                  )}
+                </div>
 
-                  <div className="border-t border-emerald-200 pt-3">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold text-emerald-600">PKR {prices.onetimePkr.toLocaleString()}</span>
-                      <span className="text-xs text-gray-600">one-time</span>
-                    </div>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                    <span className="text-xs text-gray-700">All practice tests & mock tests</span>
                   </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs text-gray-700">All practice tests & mock tests</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs text-gray-700">Progress saved</span>
-                    </div>
-                    <div className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-xs text-gray-700">No recurring charges</span>
-                    </div>
+                  <div className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                    <span className="text-xs text-gray-700">Progress saved</span>
                   </div>
+                  <div className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                    <span className="text-xs text-gray-700">No recurring charges</span>
+                  </div>
+                </div>
 
-                  <Button className="w-full text-xs md:text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-semibold group-hover:shadow-md transition-all">
+                <div className="pt-2">
+                  <label className="block text-xs font-medium text-gray-700 mb-1.5">Referral code (optional)</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={referralCode}
+                      onChange={(e) => {
+                        setReferralCode(e.target.value.toUpperCase())
+                        setAppliedReferral(null)
+                        setReferralError('')
+                      }}
+                      placeholder="Enter code"
+                      className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm uppercase outline-none focus:border-emerald-500"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={checkingReferral || !referralCode.trim()}
+                      onClick={applyReferralCode}
+                      className="px-3 text-xs"
+                    >
+                      {checkingReferral ? 'Checking...' : 'Apply'}
+                    </Button>
+                  </div>
+                  {appliedReferral && (
+                    <p className="mt-1.5 text-xs font-medium text-emerald-700">
+                      Code {appliedReferral.code} applied.
+                    </p>
+                  )}
+                  {referralError && (
+                    <p className="mt-1.5 text-xs font-medium text-red-600">{referralError}</p>
+                  )}
+                </div>
+
+                <Link href={buyHref} className="block">
+                  <Button className="w-full text-xs md:text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
                     Get Full Access
                   </Button>
-                </div>
+                </Link>
               </div>
-            </Link>
+            </div>
 
             {/* Footer */}
             <div className="pt-4 border-t border-gray-200">
