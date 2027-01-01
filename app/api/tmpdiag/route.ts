@@ -1,49 +1,34 @@
 export const runtime = 'nodejs'
-import jwt from 'jsonwebtoken'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { GET as usersGET } from '@/app/api/admin/users/route'
+import { effectiveAccess } from '@/lib/access'
 
 export async function GET(request: NextRequest) {
   const out: any = {}
   try {
-    const admins = await prisma.user.findMany({
-      where: { role: { in: ['super_admin', 'admin'] } },
-      select: { id: true, email: true, role: true },
+    out.distinctRoles = await prisma.$queryRawUnsafe(`SELECT "role"::text AS r, count(*)::int AS n FROM "User" GROUP BY "role"::text`)
+    out.distinctStudentRoles = await prisma.$queryRawUnsafe(`SELECT "studentRole"::text AS r, count(*)::int AS n FROM "User" GROUP BY "studentRole"::text`)
+    const rows = await prisma.user.findMany({
+      where: {}, orderBy: { createdAt: 'desc' }, skip: 350, take: 50,
+      select: { id:true,name:true,email:true,role:true,studentRole:true,degree:true,level:true,institute:true,city:true,studentId:true,phone:true,instituteRating:true,isBanned:true,createdAt:true },
     })
-    out.admins = admins
-    const origin = new URL(request.url).origin
-    const cases: string[] = [
-      '?q=test&page=1&pageSize=5',
-      '?q=%27%20OR%20%271%27=%271&page=1&pageSize=5',
-      '?role=influencer&page=1&pageSize=5',
-      '?studentRole=paid&status=active&page=1&pageSize=5',
-      '?status=banned&page=1&pageSize=5',
-    ]
-    for (let p = 1; p <= 8; p++) cases.push(`?page=${p}&pageSize=50`)
-    for (const admin of admins) {
-      const token = jwt.sign(
-        { userId: admin.id, email: admin.email, role: admin.role },
-        process.env.JWT_SECRET || '',
-        { expiresIn: '1h' }
-      )
-      for (const qs of cases) {
-        const req = new NextRequest(`${origin}/api/admin/users${qs}`, {
-          headers: { cookie: `token=${token}` },
-        })
-        try {
-          const res = await usersGET(req)
-          const body = await res.text()
-          if (res.status !== 200) out[`${admin.role} ${qs}`] = { status: res.status, body: body.slice(0, 300) }
-        } catch (e: any) {
-          out[`${admin.role} ${qs}`] = { thrown: e?.message || String(e) }
-        }
-      }
+    out.rows = rows.length
+    const ids = rows.map(u => u.id)
+    const acc = await prisma.userAccess.findMany({ where: { userId: { in: ids } } })
+    out.access = acc.length
+    const map = new Map(acc.map(a => [a.userId, a]))
+    const now = new Date()
+    for (const u of rows) {
+      const ar = map.get(u.id)
+      effectiveAccess(ar ? { status: ar.status as any, paidUntil: ar.paidUntil, grandfatheredUntil: ar.grandfatheredUntil } : null, now)
     }
-    out.done = true
+    out.ok = true
   } catch (e: any) {
+    out.ok = false
     out.error = e?.message || String(e)
-    out.stack = (e?.stack || '').split('\n').slice(0, 8)
+    out.code = e?.code
+    out.meta = e?.meta
+    out.stack = (e?.stack || '').split('\n').slice(0, 10)
   }
   return NextResponse.json(out)
 }
