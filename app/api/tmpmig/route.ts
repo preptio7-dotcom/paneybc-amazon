@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       data: {
         email: `tmp-unban-${suffix}@preptio.test`,
         name: 'Tmp Unban Check',
-        passwordHash: 'x',
+        password: 'x',
         role: 'influencer',
         influencerProfile: {
           create: {
