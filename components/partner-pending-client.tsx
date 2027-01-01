@@ -3,13 +3,15 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Clock3, Loader2 } from 'lucide-react'
+import { Clock3, Loader2, Mail } from 'lucide-react'
 
 export function PartnerPendingClient() {
   const router = useRouter()
   const [status, setStatus] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [loading, setLoading] = useState(true)
+  const [resending, setResending] = useState(false)
+  const [resendMsg, setResendMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
     fetch('/api/earn-with-preptio/status')
@@ -33,6 +35,21 @@ export function PartnerPendingClient() {
       .catch(() => setStatus('error'))
       .finally(() => setLoading(false))
   }, [router])
+
+  async function resendVerification() {
+    setResendMsg(null)
+    setResending(true)
+    try {
+      const res = await fetch('/api/earn-with-preptio/resend-verification', { method: 'POST' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Failed to resend verification email')
+      setResendMsg({ type: 'success', text: data.message || 'Verification email sent. Please check your inbox.' })
+    } catch (err: any) {
+      setResendMsg({ type: 'error', text: err.message || 'Failed to resend verification email' })
+    } finally {
+      setResending(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -62,10 +79,33 @@ export function PartnerPendingClient() {
       {name && !isBanned && (
         <p className="mt-3 text-xs text-slate-400">Applicant: {name}</p>
       )}
+      {resendMsg && (
+        <div
+          className={`mt-5 rounded-lg border px-4 py-3 text-sm ${
+            resendMsg.type === 'success'
+              ? 'border-emerald-400/30 bg-emerald-950/30 text-emerald-100'
+              : 'border-red-500/40 bg-red-950/30 text-red-200'
+          }`}
+        >
+          {resendMsg.text}
+        </div>
+      )}
+
       <div className="mt-6 flex flex-col items-center gap-3">
+        {isEmailPending && (
+          <button
+            type="button"
+            onClick={resendVerification}
+            disabled={resending}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary-green px-6 py-3 text-sm font-bold text-[#052e16] disabled:opacity-60"
+          >
+            {resending ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
+            {resending ? 'Sending...' : 'Resend verification email'}
+          </button>
+        )}
         <Link
           href="/"
-          className="inline-flex rounded-xl bg-primary-green px-6 py-3 text-sm font-bold text-[#052e16]"
+          className="inline-flex rounded-xl border border-white/15 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-white/5"
         >
           Back to main site
         </Link>
