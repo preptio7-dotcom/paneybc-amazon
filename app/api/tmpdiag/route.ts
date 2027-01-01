@@ -1,14 +1,27 @@
 export const runtime = 'nodejs'
-import { NextResponse } from 'next/server'
+import jwt from 'jsonwebtoken'
+import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { GET as usersGET } from '@/app/api/admin/users/route'
 
-export async function GET() {
-  const out: any = {}
+export async function GET(request: NextRequest) {
+  const out: any = { failures: [] }
   try {
-    out.before = await prisma.$queryRawUnsafe(`SELECT "id", "email", "studentRole"::text AS "studentRole" FROM "User" WHERE "studentRole"::text NOT IN ('user','paid','unpaid')`)
-    const res = await prisma.$executeRawUnsafe(`UPDATE "User" SET "studentRole" = 'unpaid' WHERE "studentRole"::text NOT IN ('user','paid','unpaid')`)
-    out.updated = res
-    out.after = await prisma.$queryRawUnsafe(`SELECT "studentRole"::text AS "studentRole", count(*)::int AS n FROM "User" GROUP BY "studentRole"::text`)
+    const admin = await prisma.user.findFirst({ where: { role: 'super_admin' }, select: { id: true, email: true, role: true } })
+    const token = jwt.sign({ userId: admin!.id, email: admin!.email, role: admin!.role }, process.env.JWT_SECRET || '', { expiresIn: '1h' })
+    const origin = new URL(request.url).origin
+    const cases = [
+      '?page=1&pageSize=5',
+      '?q=zainshahid&page=1&pageSize=5',
+      '?q=ambassador&page=1&pageSize=5',
+      '?page=8&pageSize=50',
+      '?studentRole=unpaid&status=active&page=1&pageSize=50',
+    ]
+    for (const qs of cases) {
+      const res = await usersGET(new NextRequest(`${origin}/api/admin/users${qs}`, { headers: { cookie: `token=${token}` } }))
+      const body: any = await res.json().catch(() => ({}))
+      out.failures.push({ qs, status: res.status, count: body.users?.length, error: body.error })
+    }
   } catch (e: any) {
     out.error = e?.message || String(e)
   }
