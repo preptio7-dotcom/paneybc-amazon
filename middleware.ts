@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
+// Partner (INFLUENCER) accounts are restricted to the Earn with Preptio portal.
+// They must never reach the student dashboard, practice tests, or paywalled areas.
 const INFLUENCER_ALLOWED_PAGE_PREFIXES = [
   '/',
   '/about',
@@ -53,10 +55,7 @@ function hasAllowedPrefix(pathname: string, prefixes: string[]) {
 
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
-  const response = NextResponse.next()
 
-  // Strict account separation: INFLUENCER accounts cannot enter the paid student
-  // portal. Server-side APIs independently verify the signed JWT + DB status.
   if (decodedTokenRole(request) === 'influencer') {
     const isApi = pathname.startsWith('/api/')
     const allowed = isApi
@@ -66,27 +65,16 @@ export function middleware(request: NextRequest) {
       if (isApi) {
         return NextResponse.json({ error: 'Influencer accounts cannot access student routes' }, { status: 403 })
       }
+      // Partner dashboard client redirects pending/unverified/banned partners to /pending.
       return NextResponse.redirect(new URL('/earn-with-preptio/dashboard', request.url))
     }
   }
 
-  // For HTML pages, prevent caching to ensure latest version is always fetched
-  if (pathname === '/' || pathname.endsWith('.html')) {
-    response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
-  } else if (pathname.startsWith('/api/')) {
-    // API responses shouldn't be cached
-    response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate')
-  } else {
-    // Static assets can be cached with long TTL (they have hash in filename)
-    response.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
-  }
-
-  return response
+  return NextResponse.next()
 }
 
 export const config = {
   matcher: [
-    // Match all routes except these
     '/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)',
   ],
 }

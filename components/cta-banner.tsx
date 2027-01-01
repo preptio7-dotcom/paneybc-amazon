@@ -19,6 +19,10 @@ export function CTABanner({ themeVariant = 'dark' }: { themeVariant?: HomepageTh
   const isDark = themeVariant === 'dark'
 
   const handleStartClick = () => {
+    if (user?.role === 'influencer') {
+      router.push('/earn-with-preptio/dashboard')
+      return
+    }
     if (user) {
       router.push('/dashboard')
       return
@@ -71,7 +75,7 @@ export function CTABanner({ themeVariant = 'dark' }: { themeVariant?: HomepageTh
             onClick={handleStartClick}
           >
             <span className="relative z-[2] inline-flex items-center gap-2">
-              Get Started
+              {user?.role === 'influencer' ? 'Partner Dashboard' : 'Get Started'}
               <ArrowRight size={20} />
             </span>
             <span

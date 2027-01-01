@@ -201,6 +201,13 @@ export default function DashboardPage() {
   const { user, loading: authLoading } = useAuth()
   const { toast } = useToast()
 
+  // Partner (influencer) accounts are restricted to the Earn with Preptio portal.
+  useEffect(() => {
+    if (!authLoading && user?.role === 'influencer') {
+      window.location.replace('/earn-with-preptio/dashboard')
+    }
+  }, [authLoading, user?.role])
+
   const [authToastShown, setAuthToastShown] = useState(false)
   const [subjects, setSubjects] = useState<SubjectStat[]>([])
   const [globalStats, setGlobalStats] = useState<any>(null)

@@ -34,6 +34,10 @@ export function HeroSection({
   const isDark = themeVariant === 'dark'
 
   const handlePrimaryClick = () => {
+    if (user?.role === 'influencer') {
+      router.push('/earn-with-preptio/dashboard')
+      return
+    }
     if (user) {
       router.push('/dashboard')
       return
@@ -141,7 +145,11 @@ export function HeroSection({
                 onClick={handlePrimaryClick}
               >
                 <span className="relative z-[2] inline-flex items-center gap-2">
-                  {user ? 'Start Practicing Now' : 'Get Started'}
+                  {user?.role === 'influencer'
+                    ? 'Partner Dashboard'
+                    : user
+                      ? 'Start Practicing Now'
+                      : 'Get Started'}
                   <ArrowRight size={20} />
                 </span>
               </Button>
