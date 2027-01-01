@@ -42,6 +42,18 @@ type Withdrawal = {
   processedAt: string | null
 }
 
+type PayoutDetails = {
+  paymentMethod: string
+  accountTitle: string
+  accountNumberOrId: string
+  lastUpdatedAt: string | null
+  nextEditAt: string | null
+  canEdit: boolean
+  cooldownHours: number
+}
+
+const PAYOUT_METHODS = ['Bank Transfer', 'Easypaisa', 'JazzCash', 'Nayapay', 'SadaPay', 'Other']
+
 type DashboardData = {
   profile: {
     referralCode: string | null
@@ -52,6 +64,7 @@ type DashboardData = {
     accountNumberOrId: string
     status: string
   }
+  payoutDetails: PayoutDetails
   financials: Financials
   announcements: Array<{ id: string; title: string; message: string }>
   config: { minWithdrawalPkr: number; inactivityDays: number }
@@ -72,6 +85,14 @@ export function PartnerDashboardClient() {
   const [amount, setAmount] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [editingPayout, setEditingPayout] = useState(false)
+  const [savingPayout, setSavingPayout] = useState(false)
+  const [payoutError, setPayoutError] = useState('')
+  const [payoutForm, setPayoutForm] = useState({
+    paymentMethod: '',
+    accountTitle: '',
+    accountNumberOrId: '',
+  })
 
   const load = useCallback(async () => {
     try {
@@ -147,6 +168,38 @@ export function PartnerDashboardClient() {
     }
   }
 
+  function startEditingPayout(details: PayoutDetails) {
+    setPayoutError('')
+    setPayoutForm({
+      paymentMethod: details.paymentMethod,
+      accountTitle: details.accountTitle,
+      accountNumberOrId: details.accountNumberOrId,
+    })
+    setEditingPayout(true)
+  }
+
+  async function savePayoutDetails(e: React.FormEvent) {
+    e.preventDefault()
+    setPayoutError('')
+    setSavingPayout(true)
+    try {
+      const res = await fetch('/api/earn-with-preptio/payout-details', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payoutForm),
+      })
+      const body = await res.json()
+      if (!res.ok) throw new Error(body.error || 'Failed to update payout details')
+      setEditingPayout(false)
+      setNotice({ type: 'success', text: 'Payout details updated. You can edit them again after 24 hours.' })
+      await load()
+    } catch (err: any) {
+      setPayoutError(err.message || 'Failed to update payout details')
+    } finally {
+      setSavingPayout(false)
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
@@ -166,7 +219,7 @@ export function PartnerDashboardClient() {
     )
   }
 
-  const { financials, profile, config, referrals, withdrawals, announcements } = data
+  const { financials, profile, payoutDetails, config, referrals, withdrawals, announcements } = data
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -265,6 +318,106 @@ export function PartnerDashboardClient() {
           <span>{notice.text}</span>
         </div>
       )}
+
+      {/* Payout details (from signup, editable at most once every 24 hours) */}
+      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Wallet className="h-5 w-5 text-primary-green" />
+            <h2 className="text-lg font-bold">Payout details</h2>
+          </div>
+          {!editingPayout && (
+            <button
+              type="button"
+              disabled={!payoutDetails.canEdit}
+              onClick={() => startEditingPayout(payoutDetails)}
+              title={payoutDetails.canEdit ? 'Edit payout details' : 'Editable once every 24 hours'}
+              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Edit details
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-xs text-slate-400">
+          These are the payout details you provided at signup. For your security, they can be edited once every 24 hours.
+        </p>
+
+        {editingPayout ? (
+          <form onSubmit={savePayoutDetails} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="text-slate-300">Payment method *</span>
+              <select
+                required
+                value={payoutForm.paymentMethod}
+                onChange={(e) => setPayoutForm({ ...payoutForm, paymentMethod: e.target.value })}
+                className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0b1120] px-3 py-2.5 text-white outline-none focus:border-primary-green"
+              >
+                {PAYOUT_METHODS.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="text-slate-300">Account title *</span>
+              <input
+                required
+                maxLength={120}
+                value={payoutForm.accountTitle}
+                onChange={(e) => setPayoutForm({ ...payoutForm, accountTitle: e.target.value })}
+                className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0b1120] px-3 py-2.5 text-white outline-none focus:border-primary-green"
+              />
+            </label>
+            <label className="block text-sm sm:col-span-2">
+              <span className="text-slate-300">Account number / IBAN / wallet ID *</span>
+              <input
+                required
+                maxLength={120}
+                value={payoutForm.accountNumberOrId}
+                onChange={(e) => setPayoutForm({ ...payoutForm, accountNumberOrId: e.target.value })}
+                className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#0b1120] px-3 py-2.5 text-white outline-none focus:border-primary-green"
+              />
+            </label>
+            {payoutError && (
+              <p className="text-xs font-medium text-red-300 sm:col-span-2">{payoutError}</p>
+            )}
+            <div className="flex flex-wrap gap-2 sm:col-span-2">
+              <button
+                type="submit"
+                disabled={savingPayout}
+                className="rounded-xl bg-primary-green px-5 py-2.5 text-sm font-bold text-[#052e16] disabled:opacity-50"
+              >
+                {savingPayout ? 'Saving...' : 'Save payout details'}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setEditingPayout(false); setPayoutError('') }}
+                className="rounded-xl border border-white/15 px-5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/5"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {[
+              { label: 'Payment method', value: payoutDetails.paymentMethod || '-' },
+              { label: 'Account title', value: payoutDetails.accountTitle || '-' },
+              { label: 'Account number / IBAN / wallet ID', value: payoutDetails.accountNumberOrId || '-' },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-white/10 bg-[#0b1120] p-4">
+                <p className="text-[11px] text-slate-400">{item.label}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-white">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!payoutDetails.canEdit && payoutDetails.nextEditAt && (
+          <p className="mt-3 text-xs text-amber-200">
+            Next edit available on {new Date(payoutDetails.nextEditAt).toLocaleString('en-PK')} (24-hour cooldown).
+          </p>
+        )}
+      </div>
 
       {/* Withdrawal request */}
       <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">

@@ -402,6 +402,15 @@ export function AdminInfluencersClient() {
                           Authorize
                         </button>
                       )}
+                      {p.status === 'banned' && (
+                        <button
+                          disabled={busyId === p.id}
+                          onClick={() => updateInfluencer(p.id, { action: 'unban' }, `${p.name} unbanned`)}
+                          className="rounded-lg bg-primary-green px-3 py-1.5 text-xs font-bold text-[#052e16] disabled:opacity-50"
+                        >
+                          Unban
+                        </button>
+                      )}
                       {p.status === 'active' && (
                         <>
                           <button
@@ -554,6 +563,18 @@ export function AdminInfluencersClient() {
                     className="rounded-lg border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-300 disabled:opacity-50"
                   >
                     Ban influencer
+                  </button>
+                )}
+                {selected.status === 'banned' && (
+                  <button
+                    disabled={busyId === selected.id}
+                    onClick={async () => {
+                      await updateInfluencer(selected.id, { action: 'unban' }, `${selected.name} unbanned`)
+                      setSelected(null)
+                    }}
+                    className="rounded-lg bg-primary-green px-4 py-2 text-xs font-bold text-[#052e16] disabled:opacity-50"
+                  >
+                    Unban influencer
                   </button>
                 )}
                 <button

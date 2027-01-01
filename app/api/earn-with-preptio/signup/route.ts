@@ -101,6 +101,7 @@ export async function POST(request: NextRequest) {
           paymentMethod,
           accountTitle,
           accountNumberOrId,
+          payoutDetailsUpdatedAt: new Date(),
         },
       })
     })

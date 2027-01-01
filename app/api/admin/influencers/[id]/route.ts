@@ -33,9 +33,12 @@ export async function PATCH(request: NextRequest, context: Params) {
     let updateData: any = {}
     let auditAction = 'partner_' + action
 
-    if (action === 'authorize') {
-      if (profile.status === 'banned') {
-        return NextResponse.json({ error: 'A banned partner cannot be authorized' }, { status: 400 })
+    if (action === 'authorize' || action === 'unban') {
+      if (action === 'authorize' && profile.status === 'banned') {
+        return NextResponse.json({ error: 'Use Unban to restore a banned partner' }, { status: 400 })
+      }
+      if (action === 'unban' && profile.status !== 'banned') {
+        return NextResponse.json({ error: 'Only banned influencers can be unbanned' }, { status: 400 })
       }
       let code = profile.referralCode
       if (!code) {
