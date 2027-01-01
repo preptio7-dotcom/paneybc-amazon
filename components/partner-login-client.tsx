@@ -103,6 +103,12 @@ export function PartnerLoginClient() {
         </button>
       </form>
 
+      <p className="mt-4 text-center text-sm">
+        <Link href="/auth/forgot-password" className="text-slate-400 hover:text-white underline-offset-4 hover:underline">
+          Forgot password?
+        </Link>
+      </p>
+
       <p className="mt-6 text-center text-xs text-slate-400">
         Not a partner yet?{' '}
         <Link href="/earn-with-preptio/signup" className="font-semibold text-primary-green hover:underline">
