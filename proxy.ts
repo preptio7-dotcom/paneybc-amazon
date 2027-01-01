@@ -76,6 +76,57 @@ async function fetchAccessStatus(request: NextRequest): Promise<string | null> {
   }
 }
 
+// Partner (INFLUENCER) accounts are restricted to the Earn with Preptio portal.
+const INFLUENCER_ALLOWED_PAGE_PREFIXES = [
+  '/',
+  '/about',
+  '/pricing',
+  '/demo',
+  '/subjects',
+  '/contact',
+  '/institutions',
+  '/privacy',
+  '/terms',
+  '/blog',
+  '/auth',
+  '/earn-with-preptio',
+  '/maintenance',
+  '/unsupported-device',
+  '/unsupported-region',
+  '/llms.txt',
+]
+
+const INFLUENCER_ALLOWED_API_PREFIXES = [
+  '/api/auth',
+  '/api/earn-with-preptio',
+  '/api/public',
+  '/api/contact',
+  '/api/build-version',
+  '/api/subscription/payment-methods',
+]
+
+function hasAllowedPrefix(pathname: string, prefixes: string[]) {
+  return prefixes.some((prefix) =>
+    prefix === '/' ? pathname === '/' : pathname === prefix || pathname.startsWith(`${prefix}/`)
+  )
+}
+
+function decodedTokenRole(request: NextRequest): string | null {
+  const token = request.cookies.get('token')?.value
+  if (!token) return null
+  try {
+    const part = token.split('.')[1]
+    if (!part) return null
+    const normalized = part.replace(/-/g, '+').replace(/_/g, '/')
+    const json = typeof atob === 'function'
+      ? atob(normalized)
+      : Buffer.from(normalized, 'base64').toString('utf8')
+    return JSON.parse(json)?.role ?? null
+  } catch {
+    return null
+  }
+}
+
 const PAYWALL_PAGE_PREFIXES = [
   '/practice',
   '/financial-statements',
@@ -190,6 +241,27 @@ export default async function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.next(), request)
   }
 
+  // Strict portal separation: influencer accounts may never enter the student
+  // dashboard, paywalled practice areas, or student APIs.
+  if (decodedTokenRole(request) === 'influencer') {
+    const allowed = isApiRoute
+      ? hasAllowedPrefix(pathname, INFLUENCER_ALLOWED_API_PREFIXES)
+      : hasAllowedPrefix(pathname, INFLUENCER_ALLOWED_PAGE_PREFIXES)
+    if (!allowed) {
+      if (isApiRoute) {
+        return applySecurityHeaders(
+          NextResponse.json({ error: 'Influencer accounts cannot access student routes' }, { status: 403 }),
+          request
+        )
+      }
+      // Partner dashboard client sends pending/unverified/banned partners to /pending.
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL('/earn-with-preptio/dashboard', request.url)),
+        request
+      )
+    }
+  }
+
   // Global blocked-IP enforcement for all routes and endpoints.
   if (!isStaticAsset) {
     const ipAccess = await fetchIpAccessStatus(request)
@@ -253,7 +325,8 @@ export default async function proxy(request: NextRequest) {
       const meData = await meResponse.json()
       const role = meData?.user?.role
       if (role !== 'admin' && role !== 'super_admin') {
-        return applySecurityHeaders(NextResponse.redirect(new URL('/dashboard', request.url)), request)
+        const destination = role === 'influencer' ? '/earn-with-preptio/dashboard' : '/dashboard'
+        return applySecurityHeaders(NextResponse.redirect(new URL(destination, request.url)), request)
       }
     } catch (error) {
       console.error('Admin role check failed', error)
