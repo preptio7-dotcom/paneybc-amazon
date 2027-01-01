@@ -109,6 +109,27 @@ const STATEMENTS: string[] = [
      COALESCE((SELECT NULLIF(value, '')::integer FROM settings WHERE key = 'onetime_price_pkr'), 500),
      150, 100, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
    WHERE NOT EXISTS (SELECT 1 FROM "pricing_plans" WHERE "name" = 'PRC Lifetime')`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "user_id" TEXT`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "whatsapp_number" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "social_platforms" JSONB NOT NULL DEFAULT '[]'::jsonb`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "social_handles" JSONB`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "verification_token" TEXT`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "verification_expires" TIMESTAMP(3)`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "email_verified_at" TIMESTAMP(3)`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "agreement_accepted_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "status" "InfluencerStatus" NOT NULL DEFAULT 'pending_verification'`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "referral_code" TEXT`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "payment_method" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "account_title" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "account_number_or_id" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "forfeited_balance_pkr" INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "last_conversion_at" TIMESTAMP(3)`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`,
+  `ALTER TABLE "influencer_profiles" ADD COLUMN IF NOT EXISTS "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "influencer_profiles_user_id_key" ON "influencer_profiles"("user_id")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "influencer_profiles_referral_code_key" ON "influencer_profiles"("referral_code")`,
+  `CREATE INDEX IF NOT EXISTS "influencer_profiles_status_created_at_idx" ON "influencer_profiles"("status", "created_at")`,
+  `DO $ BEGIN ALTER TABLE "influencer_profiles" ADD CONSTRAINT "influencer_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE; EXCEPTION WHEN duplicate_object THEN NULL; END $`,
 ]
 
 export async function POST(request: NextRequest) {
