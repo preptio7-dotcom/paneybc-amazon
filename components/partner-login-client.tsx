@@ -42,7 +42,7 @@ export function PartnerLoginClient() {
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-8">
       <Link href="/earn-with-preptio" className="text-sm font-semibold text-primary-green hover:underline">
-        ← Back to Earn with Preptio
+        ? Back to Earn with Preptio
       </Link>
       <h1 className="mt-5 text-2xl font-bold">Partner Login</h1>
       <p className="mt-2 text-sm text-slate-400">
@@ -50,9 +50,25 @@ export function PartnerLoginClient() {
       </p>
 
       {error && (
-        <div className="mt-5 flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-950/40 p-3 text-sm text-red-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={() => setError('')}>
+          <div className="w-full max-w-sm rounded-2xl border border-red-500/30 bg-[#111a2e] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 rounded-full bg-red-500/15 p-2 text-red-300">
+                <AlertCircle className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base font-bold text-white">Login failed</h2>
+                <p className="mt-1 text-sm text-slate-300 break-words">{error}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setError('')}
+              className="mt-5 w-full rounded-lg bg-primary-green px-4 py-2.5 text-sm font-bold text-[#052e16]"
+            >
+              OK
+            </button>
+          </div>
         </div>
       )}
 
