@@ -80,6 +80,10 @@ export function PartnerDashboardClient() {
         router.replace('/earn-with-preptio/login')
         return
       }
+      if (res.status === 403) {
+        router.replace('/earn-with-preptio/pending')
+        return
+      }
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
         if (body.error?.toLowerCase().includes('unauthorized')) {
@@ -88,7 +92,12 @@ export function PartnerDashboardClient() {
         }
         throw new Error(body.error || 'Failed to load dashboard')
       }
-      setData(await res.json())
+      const payload = await res.json()
+      if (payload?.profile?.status && payload.profile.status !== 'active') {
+        router.replace('/earn-with-preptio/pending')
+        return
+      }
+      setData(payload)
     } catch (err: any) {
       setError(err.message || 'Failed to load dashboard')
     } finally {

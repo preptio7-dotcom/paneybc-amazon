@@ -2,7 +2,7 @@ export const runtime = 'nodejs'
 
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { getActivePartnerSession } from '@/lib/partner-auth'
+import { getActivePartnerSession, getPartnerSession } from '@/lib/partner-auth'
 import {
   getActiveAnnouncements,
   getInfluencerFinancials,
@@ -12,6 +12,10 @@ import {
 export async function GET(request: NextRequest) {
   const session = await getActivePartnerSession(request)
   if (!session) {
+    const partner = await getPartnerSession(request)
+    if (partner && partner.status !== 'active') {
+      return NextResponse.json({ error: 'Partner account not active', status: partner.status }, { status: 403 })
+    }
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

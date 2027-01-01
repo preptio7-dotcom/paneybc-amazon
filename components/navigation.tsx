@@ -44,11 +44,12 @@ export function Navigation() {
     '/analytics',
     '/exam-simulator',
   ]
-  const showDashboardNav = !!pathname && dashboardNavRoutes.some((route) => pathname.startsWith(route))
+  const isInfluencer = user?.role === 'influencer'
+  const showDashboardNav = !isInfluencer && !!pathname && dashboardNavRoutes.some((route) => pathname.startsWith(route))
   const isPrivilegedUser = user?.role === 'admin' || user?.role === 'super_admin'
   const canAccessAnalyticsFeature =
-    isPrivilegedUser ||
-    canAccessBetaFeature(betaFeatures.performanceAnalytics)
+    !isInfluencer &&
+    (isPrivilegedUser || canAccessBetaFeature(betaFeatures.performanceAnalytics))
   const practiceLinks = [
     { href: '/weak-area', label: 'Weak Area Intensive' },
     { href: '/wrong-answers', label: 'Practice Wrong Answers' },
@@ -153,7 +154,24 @@ export function Navigation() {
   const showFeatureShowcaseInMainNav = canAccessBetaFeature(betaFeatures.homepageFeatureShowcase)
   const showBetaLinks = betaNavItems.length > 0
   const useFrostedNavbar = isScrolled || isMenuOpen
-  const profileHref = user?.role === 'student' ? '/dashboard/settings' : '/admin/users'
+  const profileHref =
+    user?.role === 'influencer'
+      ? '/earn-with-preptio/dashboard'
+      : user?.role === 'student'
+        ? '/dashboard/settings'
+        : '/admin/users'
+  const dashboardHref =
+    user?.role === 'influencer'
+      ? '/earn-with-preptio/dashboard'
+      : user?.role === 'admin' || user?.role === 'super_admin'
+        ? '/admin'
+        : '/dashboard'
+  const dashboardLabel =
+    user?.role === 'influencer'
+      ? 'Partner Dashboard'
+      : user?.role === 'admin' || user?.role === 'super_admin'
+        ? 'Admin Panel'
+        : 'Dashboard'
   const isOrgAdmin = user?.org?.role === 'admin' || user?.org?.role === 'owner'
 
   return (
@@ -274,12 +292,12 @@ export function Navigation() {
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {user ? (
             <div className="flex items-center gap-2.5 lg:gap-3">
-              <PremiumBadge />
+              {!isInfluencer && <PremiumBadge />}
               <Link
-                href={user.role === 'admin' ? '/admin' : '/dashboard'}
+                href={dashboardHref}
                 className="text-slate-700 hover:text-primary-green font-medium text-xs lg:text-sm px-2.5 py-1.5 rounded-lg hover:bg-slate-50 transition-colors"
               >
-                {user.role === 'admin' ? 'Admin Panel' : 'Dashboard'}
+                {dashboardLabel}
               </Link>
               {isOrgAdmin && (
                 <Link
@@ -389,7 +407,7 @@ export function Navigation() {
         <div className="absolute top-[70px] left-0 right-0 bg-white border-b border-border md:hidden">
           <div className="flex flex-col gap-4 p-4">
             {/* Mobile Premium Button */}
-            <PremiumMobileButton />
+            {!isInfluencer && <PremiumMobileButton />}
             {showDashboardNav ? (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col gap-2">
                 {dashboardSectionLinks.slice(0, 1).map((link) => (
@@ -533,11 +551,11 @@ export function Navigation() {
               {user ? (
                 <>
                   <Link
-                    href={user.role === 'admin' ? '/admin' : '/dashboard'}
+                    href={dashboardHref}
                     className="text-text-dark hover:text-primary-green transition-colors py-2"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    {user.role === 'admin' ? 'Admin Panel' : 'Dashboard'}
+                    {dashboardLabel}
                   </Link>
                   {isOrgAdmin && (
                     <Link

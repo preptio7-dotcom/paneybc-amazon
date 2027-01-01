@@ -44,17 +44,20 @@ export function PartnerPendingClient() {
   }
 
   const isBanned = status === 'banned'
+  const isEmailPending = status === 'pending_verification'
 
   return (
     <div className="mx-auto max-w-lg rounded-2xl border border-amber-400/30 bg-amber-950/20 p-8 text-center">
       <Clock3 className="mx-auto h-12 w-12 text-amber-400" />
       <h1 className="mt-5 text-2xl font-bold">
-        {isBanned ? 'Partner account banned' : 'Application under review'}
+        {isBanned ? 'Partner account banned' : isEmailPending ? 'Verify your email' : 'Application under review'}
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-slate-200">
         {isBanned
           ? 'Your partner account has been banned. Your referral code is disabled and any pending or available balance was forfeited under the Partner Agreement.'
-          : 'Your account is under review. Admin will need to authorize your access first.'}
+          : isEmailPending
+            ? 'Please verify your email address using the link we sent you. After email verification, your application will be reviewed by admin before your partner dashboard is activated.'
+            : 'Your account is under review. Admin will need to authorize your access first.'}
       </p>
       {name && !isBanned && (
         <p className="mt-3 text-xs text-slate-400">Applicant: {name}</p>
