@@ -1585,6 +1585,7 @@ model InfluencerProfile {
   paymentMethod       String           @map("payment_method")
   accountTitle        String           @map("account_title")
   accountNumberOrId   String           @map("account_number_or_id")
+  payoutDetailsUpdatedAt DateTime?     @map("payout_details_updated_at")
   forfeitedBalancePkr Int              @default(0) @map("forfeited_balance_pkr")
   lastConversionAt    DateTime?        @map("last_conversion_at")
   createdAt           DateTime         @default(now()) @map("created_at")

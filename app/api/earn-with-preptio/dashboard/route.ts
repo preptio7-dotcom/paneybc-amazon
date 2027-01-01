@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
         paymentMethod: true,
         accountTitle: true,
         accountNumberOrId: true,
+        payoutDetailsUpdatedAt: true,
         status: true,
         createdAt: true,
       },
@@ -65,8 +66,22 @@ export async function GET(request: NextRequest) {
     }),
   ])
 
+  const payoutCooldownMs = 24 * 60 * 60 * 1000
+  const lastPayoutEdit = profile?.payoutDetailsUpdatedAt ?? null
+  const nextPayoutEditAt = lastPayoutEdit ? new Date(lastPayoutEdit.getTime() + payoutCooldownMs) : null
+  const canEditPayoutDetails = !nextPayoutEditAt || nextPayoutEditAt.getTime() <= Date.now()
+
   return NextResponse.json({
     profile,
+    payoutDetails: {
+      paymentMethod: profile?.paymentMethod ?? '',
+      accountTitle: profile?.accountTitle ?? '',
+      accountNumberOrId: profile?.accountNumberOrId ?? '',
+      lastUpdatedAt: lastPayoutEdit,
+      nextEditAt: canEditPayoutDetails ? null : nextPayoutEditAt,
+      canEdit: canEditPayoutDetails,
+      cooldownHours: 24,
+    },
     financials,
     announcements,
     config,
